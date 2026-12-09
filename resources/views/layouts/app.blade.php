@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -88,21 +88,26 @@
 <body>
 <header class="top">
     <div class="logo">A</div>
-    <div class="brand">AESSS<small>@if (isset($authUser)){{ $authUser->hasRole('NGO_STAFF') ? 'NGO Admin Portal' : 'Parent Portal' }}@else Autism Early Screening Support System @endif</small></div>
+        <div class="brand">AESSS<small>@if (isset($authUser)){{ $authUser->hasRole('NGO_STAFF') ? __('NGO Admin Portal') : __('Parent Portal') }}@else {{ __('Autism Early Screening Support System') }} @endif</small></div>
     <div class="spacer"></div>
+    <select aria-label="Language" onchange="location.href=this.value" style="width:auto;min-height:34px;padding:4px 10px;font-size:13px">
+        <option value="{{ route('language.switch', 'en') }}" @selected(app()->getLocale() === 'en')>English</option>
+        <option value="{{ route('language.switch', 'ms') }}" @selected(app()->getLocale() === 'ms')>Bahasa Melayu</option>
+        <option value="{{ route('language.switch', 'zh') }}" @selected(app()->getLocale() === 'zh')>中文</option>
+    </select>
     @isset($authUser)
         <nav class="nav">
             @if ($authUser->hasRole('PARENT'))
-                <a href="{{ route('parent.dashboard') }}" class="{{ request()->routeIs('parent.dashboard') ? 'on' : '' }}">Dashboard</a>
-                <a href="{{ route('children.index') }}" class="{{ request()->routeIs('children.*') ? 'on' : '' }}">My Children</a>
-                <a href="{{ route('screening.index') }}" class="{{ request()->routeIs('screening.*') ? 'on' : '' }}">Screening</a>
-                <a href="{{ route('communication.index') }}" class="{{ request()->routeIs('communication.*') ? 'on' : '' }}">Communication</a>
-                <a href="{{ route('notifications.index') }}" class="{{ request()->routeIs('notifications.*') ? 'on' : '' }}">Notifications @if (($unreadCount ?? 0) > 0) <span class="count">{{ $unreadCount }}</span>@endif</a>
+                <a href="{{ route('parent.dashboard') }}" class="{{ request()->routeIs('parent.dashboard') ? 'on' : '' }}">{{ __('Dashboard') }}</a>
+                <a href="{{ route('children.index') }}" class="{{ request()->routeIs('children.*') ? 'on' : '' }}">{{ __('My Children') }}</a>
+                <a href="{{ route('screening.index') }}" class="{{ request()->routeIs('screening.*') ? 'on' : '' }}">{{ __('Screening') }}</a>
+                <a href="{{ route('communication.index') }}" class="{{ request()->routeIs('communication.*') ? 'on' : '' }}">{{ __('Communication') }}</a>
+                <a href="{{ route('notifications.index') }}" class="{{ request()->routeIs('notifications.*') ? 'on' : '' }}">{{ __('Notifications') }} @if (($unreadCount ?? 0) > 0) <span class="count">{{ $unreadCount }}</span>@endif</a>
             @else
-                <a href="{{ route('ngo.dashboard') }}" class="{{ request()->routeIs('ngo.dashboard') ? 'on' : '' }}">Dashboard</a>
-                <a href="{{ route('ngo.statistics') }}" class="{{ request()->routeIs('ngo.statistics') ? 'on' : '' }}">Analytics</a>
+                <a href="{{ route('ngo.dashboard') }}" class="{{ request()->routeIs('ngo.dashboard') ? 'on' : '' }}">{{ __('Dashboard') }}</a>
+                <a href="{{ route('ngo.statistics') }}" class="{{ request()->routeIs('ngo.statistics') ? 'on' : '' }}">{{ __('Analytics') }}</a>
             @endif
-            <form method="POST" action="{{ route('logout') }}">@csrf<button class="linkbtn" type="submit">Log out</button></form>
+            <form method="POST" action="{{ route('logout') }}">@csrf<button class="linkbtn" type="submit">{{ __('Log out') }}</button></form>
         </nav>
     @endisset
 </header>
@@ -115,7 +120,7 @@
     @endif
     @yield('content')
     @isset($authUser)
-        <p class="foot">This is a screening tool and not a medical diagnosis.</p>
+        <p class="foot">{{ __('This is a screening tool and not a medical diagnosis.') }}</p>
     @endisset
 </main>
 </body>

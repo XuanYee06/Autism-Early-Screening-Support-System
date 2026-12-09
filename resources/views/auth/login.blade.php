@@ -5,8 +5,8 @@
 
 @section('content')
 <div class="card">
-    <h1>Log in</h1>
-    <p class="sub">Select your role, then log in. You will be taken to your own portal.</p>
+    <h1>{{ __('Log in') }}</h1>
+    <p class="sub">{{ __('Select your role, then log in. You will be taken to your own portal.') }}</p>
 
     @if ($errors->any())
         <div class="alert e" role="alert">{{ $errors->first() }}</div>
@@ -15,31 +15,31 @@
     <form method="POST" action="{{ route('login.submit') }}" novalidate>
         @csrf
         @php($role = old('role', 'PARENT'))
-        <label>I am a</label>
+        <label>{{ __('I am a') }}</label>
         <div class="seg" role="radiogroup">
-            <label class="{{ $role === 'PARENT' ? 'on' : '' }}"><input type="radio" name="role" value="PARENT" {{ $role === 'PARENT' ? 'checked' : '' }}> Parent</label>
-            <label class="{{ $role === 'NGO_STAFF' ? 'on' : '' }}"><input type="radio" name="role" value="NGO_STAFF" {{ $role === 'NGO_STAFF' ? 'checked' : '' }}> NGO Staff</label>
+            <label class="{{ $role === 'PARENT' ? 'on' : '' }}"><input type="radio" name="role" value="PARENT" {{ $role === 'PARENT' ? 'checked' : '' }}> {{ __('Parent') }}</label>
+            <label class="{{ $role === 'NGO_STAFF' ? 'on' : '' }}"><input type="radio" name="role" value="NGO_STAFF" {{ $role === 'NGO_STAFF' ? 'checked' : '' }}> {{ __('NGO Staff') }}</label>
         </div>
 
-        <label for="email">Email address</label>
+        <label for="email">{{ __('Email address') }}</label>
         <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="email" required
                class="{{ $errors->has('email') ? 'invalid' : '' }}">
 
-        <label for="password">Password</label>
+        <label for="password">{{ __('Password') }}</label>
         <input id="password" name="password" type="password" autocomplete="current-password" required
                class="{{ $errors->has('password') ? 'invalid' : '' }}">
 
         <div class="row" style="margin-top:10px">
             <span></span>
-            <a href="{{ route('password.request') }}">Forgot password?</a>
+            <a href="{{ route('password.request') }}">{{ __('Forgot password?') }}</a>
         </div>
-        <button class="btn block" type="submit">Log in</button>
+        <button class="btn block" type="submit">{{ __('Log in') }}</button>
     </form>
 
     <div class="or">or</div>
-    <a class="btn sec block" style="margin-top:14px" href="{{ route('google.redirect') }}">Sign in with Google</a>
+    <a class="btn sec block" style="margin-top:14px" href="{{ route('google.redirect') }}">{{ __('Sign in with Google') }}</a>
 
-    <p style="text-align:center;margin-top:20px">New parent? <a href="{{ route('register') }}"><b>Create an account</b></a></p>
+    <p style="text-align:center;margin-top:20px">{{ __('New parent? ') }}<a href="{{ route('register') }}"><b>{{ __('Create an account') }}</b></a></p>
 </div>
 <script>
     // Highlight the chosen role button.
