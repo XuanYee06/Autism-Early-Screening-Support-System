@@ -14,7 +14,13 @@ use Illuminate\Support\Facades\Route;
 */
 
 // ================================================================ P001 public pages
-Route::view('/', 'welcome')->name('home');                                     // Fig. 6.2.1.1
+Route::view('/', 'welcome')->name('home');  
+Route::get('/language/{locale}', function (string $locale) {
+    abort_unless(in_array($locale, \App\Http\Middleware\SetLocale::LOCALES, true), 404);
+    session(['locale' => $locale]);
+
+    return back();
+})->name('language.switch');                                   // Fig. 6.2.1.1
 
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1')->name('login.submit');

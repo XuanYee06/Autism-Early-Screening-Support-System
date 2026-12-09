@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<?php echo e(str_replace('_', '-', app()->getLocale())); ?>">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -88,21 +88,26 @@
 <body>
 <header class="top">
     <div class="logo">A</div>
-    <div class="brand">AESSS<small><?php if(isset($authUser)): ?><?php echo e($authUser->hasRole('NGO_STAFF') ? 'NGO Admin Portal' : 'Parent Portal'); ?><?php else: ?> Autism Early Screening Support System <?php endif; ?></small></div>
+        <div class="brand">AESSS<small><?php if(isset($authUser)): ?><?php echo e($authUser->hasRole('NGO_STAFF') ? __('NGO Admin Portal') : __('Parent Portal')); ?><?php else: ?> <?php echo e(__('Autism Early Screening Support System')); ?> <?php endif; ?></small></div>
     <div class="spacer"></div>
+    <select aria-label="Language" onchange="location.href=this.value" style="width:auto;min-height:34px;padding:4px 10px;font-size:13px">
+        <option value="<?php echo e(route('language.switch', 'en')); ?>" <?php if(app()->getLocale() === 'en'): echo 'selected'; endif; ?>>English</option>
+        <option value="<?php echo e(route('language.switch', 'ms')); ?>" <?php if(app()->getLocale() === 'ms'): echo 'selected'; endif; ?>>Bahasa Melayu</option>
+        <option value="<?php echo e(route('language.switch', 'zh')); ?>" <?php if(app()->getLocale() === 'zh'): echo 'selected'; endif; ?>>中文</option>
+    </select>
     <?php if(isset($authUser)): ?>
         <nav class="nav">
             <?php if($authUser->hasRole('PARENT')): ?>
-                <a href="<?php echo e(route('parent.dashboard')); ?>" class="<?php echo e(request()->routeIs('parent.dashboard') ? 'on' : ''); ?>">Dashboard</a>
-                <a href="<?php echo e(route('children.index')); ?>" class="<?php echo e(request()->routeIs('children.*') ? 'on' : ''); ?>">My Children</a>
-                <a href="<?php echo e(route('screening.index')); ?>" class="<?php echo e(request()->routeIs('screening.*') ? 'on' : ''); ?>">Screening</a>
-                <a href="<?php echo e(route('communication.index')); ?>" class="<?php echo e(request()->routeIs('communication.*') ? 'on' : ''); ?>">Communication</a>
-                <a href="<?php echo e(route('notifications.index')); ?>" class="<?php echo e(request()->routeIs('notifications.*') ? 'on' : ''); ?>">Notifications <?php if(($unreadCount ?? 0) > 0): ?> <span class="count"><?php echo e($unreadCount); ?></span><?php endif; ?></a>
+                <a href="<?php echo e(route('parent.dashboard')); ?>" class="<?php echo e(request()->routeIs('parent.dashboard') ? 'on' : ''); ?>"><?php echo e(__('Dashboard')); ?></a>
+                <a href="<?php echo e(route('children.index')); ?>" class="<?php echo e(request()->routeIs('children.*') ? 'on' : ''); ?>"><?php echo e(__('My Children')); ?></a>
+                <a href="<?php echo e(route('screening.index')); ?>" class="<?php echo e(request()->routeIs('screening.*') ? 'on' : ''); ?>"><?php echo e(__('Screening')); ?></a>
+                <a href="<?php echo e(route('communication.index')); ?>" class="<?php echo e(request()->routeIs('communication.*') ? 'on' : ''); ?>"><?php echo e(__('Communication')); ?></a>
+                <a href="<?php echo e(route('notifications.index')); ?>" class="<?php echo e(request()->routeIs('notifications.*') ? 'on' : ''); ?>"><?php echo e(__('Notifications')); ?> <?php if(($unreadCount ?? 0) > 0): ?> <span class="count"><?php echo e($unreadCount); ?></span><?php endif; ?></a>
             <?php else: ?>
-                <a href="<?php echo e(route('ngo.dashboard')); ?>" class="<?php echo e(request()->routeIs('ngo.dashboard') ? 'on' : ''); ?>">Dashboard</a>
-                <a href="<?php echo e(route('ngo.statistics')); ?>" class="<?php echo e(request()->routeIs('ngo.statistics') ? 'on' : ''); ?>">Analytics</a>
+                <a href="<?php echo e(route('ngo.dashboard')); ?>" class="<?php echo e(request()->routeIs('ngo.dashboard') ? 'on' : ''); ?>"><?php echo e(__('Dashboard')); ?></a>
+                <a href="<?php echo e(route('ngo.statistics')); ?>" class="<?php echo e(request()->routeIs('ngo.statistics') ? 'on' : ''); ?>"><?php echo e(__('Analytics')); ?></a>
             <?php endif; ?>
-            <form method="POST" action="<?php echo e(route('logout')); ?>"><?php echo csrf_field(); ?><button class="linkbtn" type="submit">Log out</button></form>
+            <form method="POST" action="<?php echo e(route('logout')); ?>"><?php echo csrf_field(); ?><button class="linkbtn" type="submit"><?php echo e(__('Log out')); ?></button></form>
         </nav>
     <?php endif; ?>
 </header>
@@ -115,7 +120,7 @@
     <?php endif; ?>
     <?php echo $__env->yieldContent('content'); ?>
     <?php if(isset($authUser)): ?>
-        <p class="foot">This is a screening tool and not a medical diagnosis.</p>
+        <p class="foot"><?php echo e(__('This is a screening tool and not a medical diagnosis.')); ?></p>
     <?php endif; ?>
 </main>
 </body>
