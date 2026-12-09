@@ -102,4 +102,44 @@ class MetricsSignalsSubsystemTest extends TestCase
     {
         $this->actingAsAccount($this->createAccount())->get('/ngo/statistics')->assertForbidden();
     }
+
+    public function test_parent_deletes_own_notification(): void
+    {
+        $parent = $this->createAccount();
+        $this->screen($parent, $this->createChildAged($parent, 20), 5);
+        $note = Notification::first();
+
+        $this->actingAsAccount($parent)->get('/notifications')->assertOk()->assertSee('Delete');
+
+        $this->actingAsAccount($parent)->delete("/notifications/{$note->notificationID}")
+            ->assertRedirect(route('notifications.index'))
+            ->assertSessionHas('success', 'Notification deleted.');
+
+        $this->assertNull(Notification::find($note->notificationID));
+        $this->actingAsAccount($parent)->get('/notifications')
+            ->assertOk()->assertDontSee('medium risk')->assertSee('No notifications are available.');
+    }
+
+    public function test_parent_cannot_delete_someone_elses_notification(): void
+    {
+        $owner = $this->createAccount();
+        $this->screen($owner, $this->createChildAged($owner, 20), 9);
+        $note = Notification::first();
+
+        $this->actingAsAccount($this->createAccount())->delete("/notifications/{$note->notificationID}")->assertNotFound();
+        $this->assertNotNull(Notification::find($note->notificationID));
+    }
+
+    public function test_deleting_a_notification_does_not_trigger_an_early_follow_up(): void
+    {
+        config(['aesss.follow_up_days' => 14, 'aesss.max_follow_ups' => 3]);
+        $parent = $this->createAccount();
+        $this->screen($parent, $this->createChildAged($parent, 20), 9);
+        $note = Notification::first();
+
+        $this->actingAsAccount($parent)->delete("/notifications/{$note->notificationID}");
+
+        $this->artisan('aesss:follow-up-reminders')->assertSuccessful();
+        $this->assertDatabaseCount('notifications', 1);   // no new reminder was created
+    }
 }

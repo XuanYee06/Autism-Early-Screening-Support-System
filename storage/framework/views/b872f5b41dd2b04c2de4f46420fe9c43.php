@@ -17,15 +17,23 @@
         <p style="margin:8px 0"><?php echo e($n->getMessage()); ?></p>
         <div class="row">
             <span class="hint" style="margin:0"><?php echo e($n->createdDate->format('d M Y, h:i A')); ?></span>
-            <?php if($n->getIsRead()): ?>
-                <span class="hint" style="margin:0"><b>Read</b></span>
-            <?php else: ?>
-                <form method="POST" action="<?php echo e(route('notifications.read', $n->getNotificationID())); ?>">
+            <div style="display:flex;align-items:center;gap:14px">
+                <?php if($n->getIsRead()): ?>
+                    <span class="hint" style="margin:0"><b>Read</b></span>
+                <?php else: ?>
+                    <form method="POST" action="<?php echo e(route('notifications.read', $n->getNotificationID())); ?>">
+                        <?php echo csrf_field(); ?>
+                        <?php echo method_field('PATCH'); ?>
+                        <button class="btn sm sec" type="submit">Mark as read</button>
+                    </form>
+                <?php endif; ?>
+                <form method="POST" action="<?php echo e(route('notifications.destroy', $n->getNotificationID())); ?>"
+                      onsubmit="return confirm('Delete this notification? This cannot be undone.');">
                     <?php echo csrf_field(); ?>
-                    <?php echo method_field('PATCH'); ?>
-                    <button class="btn sm sec" type="submit">Mark as read</button>
+                    <?php echo method_field('DELETE'); ?>
+                    <button type="submit" class="linkbtn danger">Delete</button>
                 </form>
-            <?php endif; ?>
+            </div>
         </div>
     </div>
 <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>

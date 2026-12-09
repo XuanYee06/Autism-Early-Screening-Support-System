@@ -62,6 +62,7 @@ Route::middleware('jwt:PARENT')->group(function () {
     // ---- P004 UC08 Receive Reminder
     Route::get('/notifications', [NotificationController::class, 'getParentNotifications'])->name('notifications.index');
     Route::patch('/notifications/{notificationID}/read', [NotificationController::class, 'markNotificationAsRead'])->whereNumber('notificationID')->name('notifications.read');
+    Route::delete('/notifications/{notificationID}', [NotificationController::class, 'deleteNotification'])->whereNumber('notificationID')->name('notifications.destroy');
 });
 
 // ================================================================ NGO Admin Portal

@@ -22,6 +22,12 @@ endif;
 unset($__errorArgs, $__bag); ?>
         <button class="btn block" type="submit">Send reset link</button>
     </form>
+
+    <?php if(session('dev_link')): ?>
+        <p style="word-break:break-all;margin-top:16px">
+            <a href="<?php echo e(session('dev_link')); ?>"><?php echo e(session('dev_link')); ?></a>
+        </p>
+    <?php endif; ?>
 </div>
 <?php $__env->stopSection(); ?>
 
