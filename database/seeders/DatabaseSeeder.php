@@ -1,0 +1,35 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\User;
+use Illuminate\Database\Seeder;
+
+/**
+ * NGO staff cannot sign up themselves (US001 main flow is for parents only),
+ * so the first NGO staff account is created here. It also loads the default
+ * AAC picture cards (P003).
+ */
+class DatabaseSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $this->call(PictureCardSeeder::class);    // P003 default AAC cards
+
+        $email = env('SEED_NGO_EMAIL', 'ngo.staff@aesss.test');
+
+        if (User::where('email', $email)->exists()) {
+            return;
+        }
+
+        $staff = new User([
+            'fullName' => 'NGO Staff (Excellent Synergy Resources)',
+            'email' => $email,
+            'phoneNo' => '012-3456789',
+            'role' => User::ROLE_NGO_STAFF,
+            'accRegistrationDetails' => now(),
+        ]);
+        $staff->setPassword(env('SEED_NGO_PASSWORD', 'ChangeMe123'));
+        $staff->save();
+    }
+}
