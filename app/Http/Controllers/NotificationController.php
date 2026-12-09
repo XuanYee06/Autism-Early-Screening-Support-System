@@ -74,6 +74,19 @@ class NotificationController extends Controller
         return redirect()->route('notifications.index')->with('success', 'Notification marked as read.');
     }
 
+    /** Deletes one notification. A parent can only delete their own notifications. */
+    public function deleteNotification(Request $request, int $notificationID): RedirectResponse
+    {
+        $notification = $this->notificationDA->findById($notificationID);
+        abort_if($notification === null || $notification->getParentID() !== $this->parentID($request), 404);
+
+        if (! $this->notificationDA->deleteNotification($notificationID)) {
+            return back()->withErrors(['notification' => 'The notification could not be deleted. Please try again.']);
+        }
+
+        return redirect()->route('notifications.index')->with('success', 'Notification deleted.');
+    }
+
     /** The recommended next step for the risk level (US008). */
     public function determineRecommendedAction(ScreeningResult $result): string
     {

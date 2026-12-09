@@ -144,6 +144,12 @@ class AuthController extends Controller
     /** US001 A1: send the user to Google's consent screen (OAuth 2.0). */
     public function loginWithGoogle(): RedirectResponse
     {
+        if (! config('services.google.client_id') || ! config('services.google.client_secret')) {
+            return redirect()->route('login')->withErrors([
+                'email' => 'Google sign-in is not set up yet. Run configure.bat and enter your Google Client ID and Client secret.',
+            ]);
+        }
+
         return Socialite::driver('google')->redirect();
     }
 
@@ -153,7 +159,10 @@ class AuthController extends Controller
         try {
             $googleUser = Socialite::driver('google')->user();
         } catch (\Throwable $e) {
-            return redirect()->route('login')->withErrors(['email' => 'Google sign-in failed. Please try again.']);
+            report($e);
+            $reason = config('app.debug') ? ' (' . $e->getMessage() . ')' : '';
+
+            return redirect()->route('login')->withErrors(['email' => 'Google sign-in failed. Please try again.' . $reason]);
         }
 
         $user = $this->userDA->findByEmail($googleUser->getEmail());
@@ -177,9 +186,59 @@ class AuthController extends Controller
     {
         $request->validate(['email' => ['required', 'email']], ['required' => 'This field is required']);
 
-        Password::sendResetLink(['email' => strtolower($request->input('email'))]);
+        $email = strtolower($request->input('email'));
+
+        // Local testing and no working mail account yet: nothing can be emailed, so show the link on the page.
+        if (! $this->mailIsConfigured() && app()->environment('local')) {
+            $devLink = null;
+
+            $status = Password::sendResetLink(['email' => $email], function ($user, $token) use (&$devLink, $email) {
+                $devLink = route('password.reset', ['token' => $token, 'email' => $email]);
+            });
+
+            if ($devLink) {
+                return back()
+                    ->with('success', 'Local testing mode: email is not set up, so no email was sent. Use the link below to reset your password.')
+                    ->with('dev_link', $devLink);
+            }
+
+            if ($status === Password::RESET_THROTTLED) {
+                return back()->withErrors(['email' => 'Please wait 60 seconds before requesting another link.']);
+            }
+
+            return back()->withErrors(['email' => 'No account found for this email (this hint is shown in local testing mode only).']);
+        }
+
+        // Real email. The same message is shown whether or not the email exists.
+        try {
+            Password::sendResetLink(['email' => $email]);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return back()->withErrors(['email' => 'The reset email could not be sent. ' . (config('app.debug') ? $e->getMessage() : 'Please try again later.')]);
+        }
 
         return back()->with('success', 'If this email is registered, a reset link has been sent.');
+    }
+
+    /** True when the mailer can really deliver email: not "log", and SMTP has a real account and password. */
+    private function mailIsConfigured(): bool
+    {
+        $mailer = (string) config('mail.default');
+        if (in_array($mailer, ['log', 'array'], true)) {
+            return false;
+        }
+
+        if ($mailer === 'smtp') {
+            $user = strtolower(trim((string) config('mail.mailers.smtp.username')));
+            $pass = trim((string) config('mail.mailers.smtp.password'));
+            $placeholders = ['', 'null', 'youraddress@gmail.com', 'your-real-address@gmail.com', 'yourname@gmail.com'];
+            if (in_array($user, $placeholders, true) || $pass === '' || strtolower($pass) === 'null') {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     public function resetPassword(Request $request): RedirectResponse

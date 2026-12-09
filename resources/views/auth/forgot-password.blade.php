@@ -17,5 +17,11 @@
         @error('email')<div class="err">{{ $message }}</div>@enderror
         <button class="btn block" type="submit">Send reset link</button>
     </form>
+
+    @if (session('dev_link'))
+        <p style="word-break:break-all;margin-top:16px">
+            <a href="{{ session('dev_link') }}">{{ session('dev_link') }}</a>
+        </p>
+    @endif
 </div>
 @endsection

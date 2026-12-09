@@ -19,15 +19,23 @@
         <p style="margin:8px 0">{{ $n->getMessage() }}</p>
         <div class="row">
             <span class="hint" style="margin:0">{{ $n->createdDate->format('d M Y, h:i A') }}</span>
-            @if ($n->getIsRead())
-                <span class="hint" style="margin:0"><b>Read</b></span>
-            @else
-                <form method="POST" action="{{ route('notifications.read', $n->getNotificationID()) }}">
+            <div style="display:flex;align-items:center;gap:14px">
+                @if ($n->getIsRead())
+                    <span class="hint" style="margin:0"><b>Read</b></span>
+                @else
+                    <form method="POST" action="{{ route('notifications.read', $n->getNotificationID()) }}">
+                        @csrf
+                        @method('PATCH')
+                        <button class="btn sm sec" type="submit">Mark as read</button>
+                    </form>
+                @endif
+                <form method="POST" action="{{ route('notifications.destroy', $n->getNotificationID()) }}"
+                      onsubmit="return confirm('Delete this notification? This cannot be undone.');">
                     @csrf
-                    @method('PATCH')
-                    <button class="btn sm sec" type="submit">Mark as read</button>
+                    @method('DELETE')
+                    <button type="submit" class="linkbtn danger">Delete</button>
                 </form>
-            @endif
+            </div>
         </div>
     </div>
 @empty

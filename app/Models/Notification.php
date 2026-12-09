@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * Domain Layer – <<entity>> Notification (P004 Metrics Signals, UC08)
@@ -12,6 +13,12 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Notification extends Model
 {
+    // A parent's "delete" only hides the notification (deletedAt is set). The row stays so the
+    // follow-up scheduler can still see when the last reminder was sent.
+    use SoftDeletes;
+
+    public const DELETED_AT = 'deletedAt';
+
     protected $table = 'notifications';
     protected $primaryKey = 'notificationID';
     public $timestamps = false;

@@ -34,6 +34,12 @@ class NotificationDA
         return Notification::where('notificationID', $notificationID)->update(['isRead' => true]) === 1;
     }
 
+    /** Hide the notification from the parent (soft delete). True if one row was updated. */
+    public function deleteNotification(int $notificationID): bool
+    {
+        return Notification::where('notificationID', $notificationID)->delete() === 1;
+    }
+
     public function countUnread(int $parentID): int
     {
         return Notification::where('parentID', $parentID)->where('isRead', false)->count();
