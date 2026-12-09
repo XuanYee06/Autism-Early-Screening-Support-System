@@ -1,6 +1,6 @@
 # AESSS – Autism Early Screening Support System (Laravel 11)
 
-Group G7 LogicForge. This is the whole system built from **SDD v4 (7/12/2026)**:
+Group G7 LogicForge. 
 
 | Package | Use cases | Controller(s) | Entities | Data access |
 |---|---|---|---|---|
