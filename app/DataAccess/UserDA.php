@@ -36,4 +36,10 @@ class UserDA
 
         return $user->save();
     }
+    
+    /** UPDATE the user's profile columns. */
+    public function updateUser(User $user): bool
+    {
+        return $user->save();
+    }
 }

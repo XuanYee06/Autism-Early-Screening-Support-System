@@ -20,7 +20,7 @@ use Illuminate\View\View;
  */
 class ChildProfileController extends Controller
 {
-    public const RELATIONSHIPS = ['Mother', 'Father', 'Guardian', 'Grandparent', 'Other'];
+    public const RELATIONSHIPS = ['Mother', 'Father', 'Guardian', 'Other'];
     public const IC_MESSAGE = 'IC number must follow the format YYMMDD-PB-###G and match the date of birth';
     public const DUPLICATE_MESSAGE = 'A child profile with this IC number already exists';
     public const HAS_RECORDS_MESSAGE = 'This child already has screening or communication records, so the profile cannot be deleted.';

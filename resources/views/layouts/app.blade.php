@@ -103,6 +103,7 @@
                 <a href="{{ route('screening.index') }}" class="{{ request()->routeIs('screening.*') ? 'on' : '' }}">{{ __('Screening') }}</a>
                 <a href="{{ route('communication.index') }}" class="{{ request()->routeIs('communication.*') ? 'on' : '' }}">{{ __('Communication') }}</a>
                 <a href="{{ route('notifications.index') }}" class="{{ request()->routeIs('notifications.*') ? 'on' : '' }}">{{ __('Notifications') }} @if (($unreadCount ?? 0) > 0) <span class="count">{{ $unreadCount }}</span>@endif</a>
+                <a href="{{ route('profile.show') }}" class="{{ request()->routeIs('profile.*') ? 'on' : '' }}">{{ __('View Profile') }}</a>
             @else
                 <a href="{{ route('ngo.dashboard') }}" class="{{ request()->routeIs('ngo.dashboard') ? 'on' : '' }}">{{ __('Dashboard') }}</a>
                 <a href="{{ route('ngo.statistics') }}" class="{{ request()->routeIs('ngo.statistics') ? 'on' : '' }}">{{ __('Analytics') }}</a>

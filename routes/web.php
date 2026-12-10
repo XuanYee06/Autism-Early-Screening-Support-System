@@ -7,6 +7,7 @@ use App\Http\Controllers\CommunicationController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ScreeningController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ProfileController;
 
 /*
 | AESSS routes. Pages for parents run behind jwt:PARENT and pages for NGO staff
@@ -50,6 +51,9 @@ Route::middleware('jwt:PARENT')->group(function () {
     Route::get('/children/{childID}/edit', [ChildProfileController::class, 'showEditForm'])->whereNumber('childID')->name('children.edit');
     Route::put('/children/{childID}', [ChildProfileController::class, 'editChild'])->whereNumber('childID')->name('children.update');
     Route::delete('/children/{childID}', [ChildProfileController::class, 'deleteChild'])->whereNumber('childID')->name('children.destroy');
+    Route::get('/profile', [ProfileController::class, 'showProfile'])->name('profile.show');
+    Route::get('/profile/edit', [ProfileController::class, 'showEditForm'])->name('profile.edit');
+    Route::put('/profile', [ProfileController::class, 'updateProfile'])->name('profile.update');
 
     // ---- P002 UC03 M-CHAT-R Test, UC04 View Result
     Route::get('/screening', [ScreeningController::class, 'displayChildList'])->name('screening.index');

@@ -29,6 +29,9 @@ class User extends Authenticatable
         'fullName',
         'email',
         'phoneNo',
+        'street',
+        'city',
+        'postcode',
         'role',
         'accRegistrationDetails',
     ];
