@@ -56,7 +56,7 @@ class AuthController extends Controller
     /** US001 main flow step 2 (first-time parent). NGO staff accounts are created by the NGO. */
     public function registerUser(Request $request): RedirectResponse
     {
-        $details = $request->only(['fullName', 'email', 'password', 'password_confirmation', 'phoneNo']);
+        $details = $request->only(['PFName', 'PLName', 'email', 'password', 'password_confirmation', 'phoneNo']);
 
         $errors = $this->validateDetails($details);
         if ($errors->isNotEmpty()) {
@@ -71,7 +71,8 @@ class AuthController extends Controller
         }
 
         $user = new User([
-            'fullName' => trim($details['fullName']),
+            'PFName' => trim($details['PFName']),
+            'PLName' => trim($details['PLName']),
             'email' => strtolower(trim($details['email'])),
             'phoneNo' => trim($details['phoneNo']),
             'role' => User::ROLE_PARENT,
@@ -87,7 +88,8 @@ class AuthController extends Controller
     private function validateDetails(array $details): MessageBag
     {
         $validator = Validator::make($details, [
-            'fullName' => ['required', 'string', 'max:100'],
+            'PFName' => ['required', 'string', 'max:50'],
+            'PLName' => ['required', 'string', 'max:50'],
             'email' => ['required', 'email:rfc', 'max:150'],
             'password' => ['required', 'string', 'min:8', 'regex:/^(?=.*[A-Za-z])(?=.*\d).+$/', 'confirmed'],
             'phoneNo' => ['required', 'regex:/^(\+?6?01)[0-9]-?[0-9]{7,8}$/'],
@@ -167,8 +169,18 @@ class AuthController extends Controller
 
         $user = $this->userDA->findByEmail($googleUser->getEmail());
         if ($user === null) {
+            // Google gives a given name and a family name; fall back to splitting the display name.
+            $first = trim((string) ($googleUser->user['given_name'] ?? ''));
+            $last = trim((string) ($googleUser->user['family_name'] ?? ''));
+            if ($first === '') {
+                $parts = preg_split('/\s+/', trim((string) $googleUser->getName()), 2);
+                $first = $parts[0] ?? '';
+                $last = $last !== '' ? $last : ($parts[1] ?? '');
+            }
+
             $user = new User([
-                'fullName' => $googleUser->getName() ?: $googleUser->getEmail(),
+                'PFName' => $first !== '' ? $first : $googleUser->getEmail(),
+                'PLName' => $last,
                 'email' => strtolower($googleUser->getEmail()),
                 'role' => User::ROLE_PARENT,
                 'accRegistrationDetails' => now(),

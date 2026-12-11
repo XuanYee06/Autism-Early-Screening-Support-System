@@ -20,7 +20,8 @@ use Illuminate\View\View;
  */
 class ChildProfileController extends Controller
 {
-    public const RELATIONSHIPS = ['Mother', 'Father', 'Guardian', 'Other'];
+    public const RELATIONSHIPS = ['Mother', 'Father', 'Guardian','Other'];
+    public const NO_ADDRESS_MESSAGE = 'Please add your address in View Profile first. It is used as your child\'s home address.';
     public const IC_MESSAGE = 'IC number must follow the format YYMMDD-PB-###G and match the date of birth';
     public const DUPLICATE_MESSAGE = 'A child profile with this IC number already exists';
     public const HAS_RECORDS_MESSAGE = 'This child already has screening or communication records, so the profile cannot be deleted.';
@@ -43,9 +44,14 @@ class ChildProfileController extends Controller
         return view('children.index', ['children' => $this->getChildren($this->parentID($request))]);
     }
 
-    public function showAddForm(): View
+    public function showAddForm(Request $request): View|RedirectResponse
     {
-        return view('children.form', ['child' => null, 'relationships' => self::RELATIONSHIPS]);
+        $address = $this->parentAddress($request);
+        if ($address === null) {
+            return redirect()->route('profile.edit')->withErrors(['street' => self::NO_ADDRESS_MESSAGE]);
+        }
+
+        return view('children.form', ['child' => null, 'relationships' => self::RELATIONSHIPS, 'address' => $address]);
     }
 
     public function viewChildProfile(Request $request, int $childID): View
@@ -61,7 +67,7 @@ class ChildProfileController extends Controller
         $child = $this->getChildById($childID, $this->parentID($request));
         abort_if($child === null, 404, 'Child not found');
 
-        return view('children.form', ['child' => $child, 'relationships' => self::RELATIONSHIPS]);
+        return view('children.form', ['child' => $child, 'relationships' => self::RELATIONSHIPS, 'address' => $child->address]);
     }
 
     // -------------------------------------------------------------- actions
@@ -70,26 +76,32 @@ class ChildProfileController extends Controller
     public function addChild(Request $request): RedirectResponse
     {
         $parentID = $this->parentID($request);
-        $details = $request->only(['childName', 'ic', 'dateOfBirth', 'gender', 'address', 'relationship']);
+        // The child's address is copied from the parent's profile, so the parent must have one.
+        $address = $this->parentAddress($request);
+        if ($address === null) {
+            return redirect()->route('profile.edit')->withErrors(['street' => self::NO_ADDRESS_MESSAGE]);
+        }
+
+        $details = $request->only(['CFName', 'CLName', 'childIC', 'DOB', 'gender', 'relationship']);
 
         $validator = Validator::make($details, [
-            'childName' => ['required', 'string', 'max:100'],
-            'ic' => ['required', 'string', 'max:14'],
-            'dateOfBirth' => ['required', 'date', 'before_or_equal:today'],
+            'CFName' => ['required', 'string', 'max:50'],
+            'CLName' => ['required', 'string', 'max:50'],
+            'childIC' => ['required', 'string', 'max:14'],
+            'DOB' => ['required', 'date', 'before_or_equal:today'],
             'gender' => ['required', 'in:Male,Female'],
-            'address' => ['required', 'string', 'max:255'],
             'relationship' => ['required', 'in:' . implode(',', self::RELATIONSHIPS)],
         ], [
             'required' => 'This field is required',
-            'dateOfBirth.before_or_equal' => 'Date of birth cannot be in the future',
+            'DOB.before_or_equal' => 'Date of birth cannot be in the future',
             'gender.in' => 'Please select a gender',
             'relationship.in' => 'Please select a relationship',
         ]);
 
         $validator->after(function ($v) use ($details) {
-            if (! $v->errors()->has('ic') && ! $v->errors()->has('dateOfBirth')
-                && ! $this->validateIcFormat($details['ic'] ?? '', $details['dateOfBirth'] ?? '')) {
-                $v->errors()->add('ic', self::IC_MESSAGE);
+            if (! $v->errors()->has('childIC') && ! $v->errors()->has('DOB')
+                && ! $this->validateIcFormat($details['childIC'] ?? '', $details['DOB'] ?? '')) {
+                $v->errors()->add('childIC', self::IC_MESSAGE);
             }
         });
 
@@ -97,18 +109,19 @@ class ChildProfileController extends Controller
             return back()->withErrors($validator)->withInput();
         }
 
-        $details['ic'] = self::normaliseIc($details['ic']);
+        $details['childIC'] = self::normaliseIc($details['childIC']);
+        $details['address'] = $address;
 
-        if ($this->checkDuplicate($details['ic'])) {
+        if ($this->checkDuplicate($details['childIC'])) {
             // US002 E1
-            return back()->withErrors(['ic' => self::DUPLICATE_MESSAGE])->withInput();
+            return back()->withErrors(['childIC' => self::DUPLICATE_MESSAGE])->withInput();
         }
 
         try {
             $this->createChildProfile($parentID, $details);
         } catch (QueryException $e) {
-            // Unique index on children.ic catches two parents saving the same IC at once.
-            return back()->withErrors(['ic' => self::DUPLICATE_MESSAGE])->withInput();
+            // Unique index on children.childIC catches two parents saving the same IC at once.
+            return back()->withErrors(['childIC' => self::DUPLICATE_MESSAGE])->withInput();
         }
 
         return redirect()->route('children.index')->with('success', 'Child profile saved.');
@@ -120,10 +133,10 @@ class ChildProfileController extends Controller
         $child = $this->getChildById($childID, $this->parentID($request));
         abort_if($child === null, 404, 'Child not found');
 
-        $details = $request->only(['childName', 'address', 'relationship']);
+        $details = $request->only(['CFName', 'CLName', 'relationship']);
         $validator = Validator::make($details, [
-            'childName' => ['required', 'string', 'max:100'],
-            'address' => ['required', 'string', 'max:255'],
+            'CFName' => ['required', 'string', 'max:50'],
+            'CLName' => ['required', 'string', 'max:50'],
             'relationship' => ['required', 'in:' . implode(',', self::RELATIONSHIPS)],
         ], [
             'required' => 'This field is required',
@@ -135,7 +148,7 @@ class ChildProfileController extends Controller
         }
 
         if (! $this->updateChildProfile($child, $details)) {
-            return back()->withErrors(['childName' => 'The changes could not be saved. Please try again.'])->withInput();
+            return back()->withErrors(['CFName' => 'The changes could not be saved. Please try again.'])->withInput();
         }
 
         return redirect()->route('children.index')->with('success', 'Changes saved.');
@@ -183,10 +196,10 @@ class ChildProfileController extends Controller
      * Malaysian IC / MyKid: YYMMDD-PB-###G (12 digits, dashes optional).
      * YYMMDD must be a real date and equal the date of birth; PB cannot be 00.
      */
-    protected function validateIcFormat(string $ic, string $dateOfBirth): bool
+    protected function validateIcFormat(string $childIC, string $DOB): bool
     {
-        $ic = trim($ic);
-        if (! preg_match('/^(\d{2})(\d{2})(\d{2})-?(\d{2})-?(\d{4})$/', $ic, $m)) {
+        $childIC = trim($childIC);
+        if (! preg_match('/^(\d{2})(\d{2})(\d{2})-?(\d{2})-?(\d{4})$/', $childIC, $m)) {
             return false;
         }
 
@@ -195,7 +208,7 @@ class ChildProfileController extends Controller
             return false;
         }
 
-        $dobTime = strtotime($dateOfBirth);
+        $dobTime = strtotime($DOB);
         if ($dobTime === false) {
             return false;
         }
@@ -212,9 +225,9 @@ class ChildProfileController extends Controller
         return date('md', $dobTime) === $mm . $dd;
     }
 
-    private function checkDuplicate(string $ic): bool
+    private function checkDuplicate(string $childIC): bool
     {
-        return $this->childDA->findByIc($ic) !== null;
+        return $this->childDA->findByIc($childIC) !== null;
     }
 
     private function createChildProfile(int $parentID, array $details): Child
@@ -229,7 +242,7 @@ class ChildProfileController extends Controller
 
     private function updateChildProfile(Child $child, array $details): bool
     {
-        if (! $child->updateDetails($details['childName'], $details['address'], $details['relationship'])) {
+        if (! $child->updateDetails($details['CFName'], $details['CLName'], $details['relationship'])) {
             return false;
         }
 
@@ -237,11 +250,20 @@ class ChildProfileController extends Controller
     }
 
     /** Stores every IC the same way (YYMMDD-PB-###G) so the duplicate check works. */
-    public static function normaliseIc(string $ic): string
+    public static function normaliseIc(string $childIC): string
     {
-        $digits = preg_replace('/\D/', '', $ic);
+        $digits = preg_replace('/\D/', '', $childIC);
 
         return substr($digits, 0, 6) . '-' . substr($digits, 6, 2) . '-' . substr($digits, 8, 4);
+    }
+
+    /** The parent's address as one line, or null until it has been entered in View Profile. */
+    private function parentAddress(Request $request): ?string
+    {
+        /** @var User $user */
+        $user = $request->attributes->get('authUser');
+
+        return $user->getFullAddress();
     }
 
     private function parentID(Request $request): int

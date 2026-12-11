@@ -20,16 +20,17 @@ class Child extends Model
 
     protected $fillable = [
         'parentID',
-        'childName',
-        'ic',
-        'dateOfBirth',
+        'CFName',
+        'CLName',
+        'childIC',
+        'DOB',
         'gender',
         'address',
         'relationship',
     ];
 
     protected $casts = [
-        'dateOfBirth' => 'date',
+        'DOB' => 'date',
     ];
 
     public function parent(): BelongsTo
@@ -37,12 +38,19 @@ class Child extends Model
         return $this->belongsTo(User::class, 'parentID', 'userID');
     }
 
-    /** Sets all BPPOKU fields of a new profile. parentID is set by the controller. */
+    /** Cname: the child's name (CFName + CLName). */
+    public function getCnameAttribute(): string
+    {
+        return trim($this->CFName . ' ' . $this->CLName);
+    }
+
+    /** Sets all BPPOKU fields of a new profile. parentID is set by the controller; address is the parent's. */
     public function createProfile(array $details): void
     {
-        $this->childName = trim($details['childName']);
-        $this->ic = $details['ic'];
-        $this->dateOfBirth = $details['dateOfBirth'];
+        $this->CFName = trim($details['CFName']);
+        $this->CLName = trim($details['CLName']);
+        $this->childIC = $details['childIC'];
+        $this->DOB = $details['DOB'];
         $this->gender = $details['gender'];
         $this->address = trim($details['address']);
         $this->relationship = $details['relationship'];
@@ -50,16 +58,17 @@ class Child extends Model
 
     /**
      * Updates the editable fields. IC, date of birth and gender identify the
-     * child and are locked after the profile is created.
+     * child and are locked after the profile is created. The address always
+     * follows the parent's profile, so it is not edited here.
      */
-    public function updateDetails(string $childName, string $address, string $relationship): bool
+    public function updateDetails(string $cfName, string $clName, string $relationship): bool
     {
-        if (trim($childName) === '' || trim($address) === '' || trim($relationship) === '') {
+        if (trim($cfName) === '' || trim($clName) === '' || trim($relationship) === '') {
             return false;
         }
 
-        $this->childName = trim($childName);
-        $this->address = trim($address);
+        $this->CFName = trim($cfName);
+        $this->CLName = trim($clName);
         $this->relationship = $relationship;
 
         return true;
@@ -75,7 +84,7 @@ class Child extends Model
     public function getAgeInMonths(?\DateTimeInterface $onDate = null): int
     {
         $onDate = $onDate ?? now();
-        $dob = $this->dateOfBirth;
+        $dob = $this->DOB;
 
         $months = ((int) $onDate->format('Y') - (int) $dob->format('Y')) * 12
             + ((int) $onDate->format('n') - (int) $dob->format('n'));

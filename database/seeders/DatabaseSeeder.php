@@ -23,7 +23,9 @@ class DatabaseSeeder extends Seeder
         }
 
         $staff = new User([
-            'fullName' => 'NGO Staff (Excellent Synergy Resources)',
+            'SFName' => 'Adam',
+            'SLName' => 'Iskandar',
+            'staffNo' => 'S001',
             'email' => $email,
             'phoneNo' => '012-3456789',
             'role' => User::ROLE_NGO_STAFF,

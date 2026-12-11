@@ -13,7 +13,7 @@ class CommunicationBoardDA
     {
         return CommunicationBoard::firstOrCreate(
             ['childID' => $child->childID],
-            ['boardName' => $child->childName . "'s board", 'parentID' => $child->parentID]
+            ['boardName' => $child->Cname . "'s board", 'parentID' => $child->parentID]
         );
     }
 }

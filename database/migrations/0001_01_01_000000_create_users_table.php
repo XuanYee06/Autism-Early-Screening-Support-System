@@ -15,11 +15,18 @@ return new class extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->increments('userID');
-            $table->string('fullName', 100);
+            $table->string('PFName', 50)->nullable();              // parent first name (Pname = PFName + PLName)
+            $table->string('PLName', 50)->nullable();              // parent last name
+            $table->string('SFName', 50)->nullable();              // NGO staff first name (Sname = SFName + SLName)
+            $table->string('SLName', 50)->nullable();              // NGO staff last name
+            $table->string('staffNo', 10)->nullable()->unique();   // NGO staff only, e.g. S001
             $table->string('email', 150)->unique();
-            $table->string('password', 255)->nullable();      // bcrypt hash; NULL for Google-only accounts
-            $table->string('phoneNo', 15)->nullable();        // NULL for Google sign-ups
-            $table->enum('role', ['PARENT', 'NGO_STAFF'])->default('PARENT');
+            $table->string('password', 255)->nullable();           // bcrypt hash; NULL for Google-only accounts
+            $table->string('phoneNo', 15)->nullable();             // NULL for Google sign-ups
+            $table->string('street', 150)->nullable();             // parent address, entered in View Profile
+            $table->string('city', 80)->nullable();
+            $table->string('postcode', 5)->nullable();
+            $table->enum('role', ['PARENT', 'NGO_Staff'])->default('PARENT');
             $table->dateTime('accRegistrationDetails')->useCurrent();
         });
 

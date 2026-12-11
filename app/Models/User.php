@@ -19,14 +19,18 @@ class User extends Authenticatable
     use Notifiable;
 
     public const ROLE_PARENT = 'PARENT';
-    public const ROLE_NGO_STAFF = 'NGO_STAFF';
+    public const ROLE_NGO_STAFF = 'NGO_Staff';
 
     protected $table = 'users';
     protected $primaryKey = 'userID';
     public $timestamps = false;
 
     protected $fillable = [
-        'fullName',
+        'PFName',      // parent first name
+        'PLName',      // parent last name
+        'SFName',      // NGO staff first name
+        'SLName',      // NGO staff last name
+        'staffNo',     // NGO staff number, e.g. S001
         'email',
         'phoneNo',
         'street',
@@ -49,14 +53,49 @@ class User extends Authenticatable
         return $this->hasMany(Child::class, 'parentID', 'userID');
     }
 
+    /** Pname: the parent's name (PFName + PLName). */
+    public function getPnameAttribute(): string
+    {
+        return trim($this->PFName . ' ' . $this->PLName);
+    }
+
+    /** Sname: the NGO staff member's name (SFName + SLName). */
+    public function getSnameAttribute(): string
+    {
+        return trim($this->SFName . ' ' . $this->SLName);
+    }
+
+    /** The name to show for this account, whichever role it has. */
+    public function getDisplayNameAttribute(): string
+    {
+        return $this->hasRole(self::ROLE_NGO_STAFF) ? $this->Sname : $this->Pname;
+    }
+
+    /** "Street, Postcode City", or null until the parent has entered the whole address. */
+    public function getFullAddress(): ?string
+    {
+        if (blank($this->street) || blank($this->city) || blank($this->postcode)) {
+            return null;
+        }
+
+        return $this->street . ', ' . $this->postcode . ' ' . $this->city;
+    }
+
     /** Returns the account details for display (password excluded). */
     public function getUserDetails(): array
     {
         return [
             'userID' => $this->userID,
-            'fullName' => $this->fullName,
+            'PFName' => $this->PFName,
+            'PLName' => $this->PLName,
+            'SFName' => $this->SFName,
+            'SLName' => $this->SLName,
+            'staffNo' => $this->staffNo,
             'email' => $this->email,
             'phoneNo' => $this->phoneNo,
+            'street' => $this->street,
+            'city' => $this->city,
+            'postcode' => $this->postcode,
             'role' => $this->role,
             'accRegistrationDetails' => $this->accRegistrationDetails,
         ];
@@ -86,14 +125,15 @@ class User extends Authenticatable
         return $this->role === $role;
     }
 
-    /** Assigns new account details. Returns false if any value is empty. */
-    public function updateDetails(string $fullName, string $email, string $phoneNo): bool
+    /** Assigns a parent's new account details. Returns false if any value is empty. */
+    public function updateDetails(string $firstName, string $lastName, string $email, string $phoneNo): bool
     {
-        if (trim($fullName) === '' || trim($email) === '' || trim($phoneNo) === '') {
+        if (trim($firstName) === '' || trim($lastName) === '' || trim($email) === '' || trim($phoneNo) === '') {
             return false;
         }
 
-        $this->fullName = trim($fullName);
+        $this->PFName = trim($firstName);
+        $this->PLName = trim($lastName);
         $this->email = strtolower(trim($email));
         $this->phoneNo = trim($phoneNo);
 

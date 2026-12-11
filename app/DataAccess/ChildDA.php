@@ -30,16 +30,22 @@ class ChildDA
     public function findByParent(int $parentID): Collection
     {
         return Child::where('parentID', $parentID)
-            ->orderBy('dateOfBirth')
+            ->orderBy('DOB')
             ->get();
     }
 
     /** Used for the duplicate IC check (US002 E1). */
     public function findByIc(string $ic): ?Child
     {
-        return Child::where('ic', $ic)->first();
+        return Child::where('childIC', $ic)->first();
     }
 
+    /** Copies the parent's address onto every child of that parent. Returns the number of rows updated. */
+    public function syncAddressForParent(int $parentID, string $address): int
+    {
+        return Child::where('parentID', $parentID)->update(['address' => $address]);
+    }
+    
     /** UPDATE the child row. Returns true when the save succeeds. */
     public function updateChild(Child $child): bool
     {

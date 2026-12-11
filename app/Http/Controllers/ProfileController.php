@@ -12,14 +12,19 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
- * Domain Layer – <<controller>> ProfileController (a parent's own account details).
- * Runs behind jwt:PARENT, so a parent can only see and change their own profile.
+ * Domain Layer – <<controller>> ProfileController (View Profile)
+ *
+ * A parent can view and edit their own details (Pname, address, phone, email, children).
+ * An NGO staff member can view their own details (staffNo, Sname, email, ID) but not change them.
+ * Both pages run behind the jwt middleware, so a user only ever sees their own profile.
  */
 class ProfileController extends Controller
 {
     public function __construct(private UserDA $userDA, private ChildDA $childDA)
     {
     }
+
+    // ------------------------------------------------------------ parent
 
     public function showProfile(Request $request): View
     {
@@ -43,22 +48,22 @@ class ProfileController extends Controller
         // Accounts created with Google have no password. Their email is their Google login, so it stays fixed.
         $emailLocked = empty($user->password);
 
-        $details = $request->only(['fullName', 'email', 'phoneNo', 'street', 'city', 'postcode']);
+        $details = $request->only(['PFName', 'PLName', 'email', 'phoneNo', 'street', 'city', 'postcode']);
         if ($emailLocked) {
             $details['email'] = $user->email;
         }
         $details['email'] = strtolower(trim((string) ($details['email'] ?? '')));
 
         $validator = Validator::make($details, [
-            'fullName' => ['required', 'string', 'max:100'],
+            'PFName' => ['required', 'string', 'max:50'],
+            'PLName' => ['required', 'string', 'max:50'],
             'email' => ['required', 'email:rfc', 'max:150', Rule::unique('users', 'email')->ignore($user->userID, 'userID')],
             'phoneNo' => ['required', 'regex:/^(\+?6?01)[0-9]-?[0-9]{7,8}$/'],
-            'street' => ['nullable', 'string', 'max:150', 'required_with:city,postcode'],
-            'city' => ['nullable', 'string', 'max:80', 'required_with:street,postcode'],
-            'postcode' => ['nullable', 'regex:/^\d{5}$/', 'required_with:street,city'],
+            'street' => ['required', 'string', 'max:150'],
+            'city' => ['required', 'string', 'max:80'],
+            'postcode' => ['required', 'regex:/^\d{5}$/'],
         ], [
             'required' => 'This field is required',
-            'required_with' => 'Please complete the whole address (street, city and postcode)',
             'email.email' => 'Please enter a valid email address',
             'email.unique' => 'An account with this email address already exists',
             'phoneNo.regex' => 'Please enter a valid Malaysian mobile number, e.g. 012-3456789',
@@ -69,18 +74,29 @@ class ProfileController extends Controller
             return back()->withErrors($validator)->withInput();
         }
 
-        $user->fullName = trim($details['fullName']);
+        $user->PFName = trim($details['PFName']);
+        $user->PLName = trim($details['PLName']);
         $user->email = $details['email'];
         $user->phoneNo = trim($details['phoneNo']);
-        $user->street = filled($details['street'] ?? null) ? trim($details['street']) : null;
-        $user->city = filled($details['city'] ?? null) ? trim($details['city']) : null;
-        $user->postcode = filled($details['postcode'] ?? null) ? trim($details['postcode']) : null;
+        $user->street = trim($details['street']);
+        $user->city = trim($details['city']);
+        $user->postcode = trim($details['postcode']);
 
         if (! $this->userDA->updateUser($user)) {
-            return back()->withErrors(['fullName' => 'The changes could not be saved. Please try again.'])->withInput();
+            return back()->withErrors(['PFName' => 'The changes could not be saved. Please try again.'])->withInput();
         }
 
+        // Every child's home address is a copy of the parent's, so keep them the same.
+        $this->childDA->syncAddressForParent((int) $user->userID, (string) $user->getFullAddress());
+
         return redirect()->route('profile.show')->with('success', 'Profile updated.');
+    }
+
+    // --------------------------------------------------------- NGO staff
+
+    public function showStaffProfile(Request $request): View
+    {
+        return view('profile.staff', ['user' => $this->authUser($request)]);
     }
 
     private function authUser(Request $request): User
