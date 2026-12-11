@@ -9,7 +9,8 @@
     <form method="POST" action="<?php echo e(route('register.submit')); ?>" novalidate>
         <?php echo csrf_field(); ?>
         <?php $__currentLoopData = [
-            ['fullName', 'Full name', 'text', 'name'],
+            ['PFName', 'First name', 'text', 'given-name'],
+            ['PLName', 'Last name', 'text', 'family-name'],
             ['email', 'Email address', 'email', 'email'],
             ['phoneNo', 'Phone number', 'tel', 'tel'],
         ]; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as [$field, $label, $type, $ac]): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>

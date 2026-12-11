@@ -11,7 +11,8 @@
     <form method="POST" action="{{ route('register.submit') }}" novalidate>
         @csrf
         @foreach ([
-            ['fullName', 'Full name', 'text', 'name'],
+            ['PFName', 'First name', 'text', 'given-name'],
+            ['PLName', 'Last name', 'text', 'family-name'],
             ['email', 'Email address', 'email', 'email'],
             ['phoneNo', 'Phone number', 'tel', 'tel'],
         ] as [$field, $label, $type, $ac])

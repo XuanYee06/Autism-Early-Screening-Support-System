@@ -7,7 +7,7 @@
 <div class="row" style="margin-top:10px">
     <div>
         <h1>AAC Board</h1>
-        <p class="sub" style="margin:0">{{ $child->childName }} &middot; tap a picture to hear it</p>
+        <p class="sub" style="margin:0">{{ $child->Cname }} &middot; tap a picture to hear it</p>
     </div>
     <div style="display:flex;gap:8px">
         <a class="btn sm sec" href="{{ route('communication.history', $child->childID) }}">History</a>

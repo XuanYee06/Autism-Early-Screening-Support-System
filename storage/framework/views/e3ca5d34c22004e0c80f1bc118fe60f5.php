@@ -18,9 +18,9 @@
             <tbody>
             <?php $__currentLoopData = $children; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $child): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                 <tr>
-                    <td><b><?php echo e($child->childName); ?></b></td>
-                    <td><?php echo e($child->ic); ?></td>
-                    <td><?php echo e($child->dateOfBirth->format('d M Y')); ?></td>
+                    <td><b><?php echo e($child->Cname); ?></b></td>
+                    <td><?php echo e($child->childIC); ?></td>
+                    <td><?php echo e($child->DOB->format('d M Y')); ?></td>
                     <td><?php echo e($child->gender); ?></td>
                     <td><?php echo e($child->relationship); ?></td>
                     <td style="white-space:nowrap">

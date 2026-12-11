@@ -5,7 +5,8 @@
 
 @section('content')
 <h1 style="text-align:center">NGO Dashboard</h1>
-<p class="sub" style="text-align:center">Welcome, {{ $authUser->fullName }}. Choose what you would like to view.</p>
+<p class="sub" style="text-align:center">Welcome, <b>{{ $authUser->Sname }}</b> &middot; Staff No: <b>{{ $authUser->staffNo }}</b></p>
+<p class="sub" style="text-align:center">Choose what you would like to view.</p>
 
 <div class="card" style="text-align:center;max-width:260px;margin:0 auto">
     <div class="icon-circle" aria-hidden="true">

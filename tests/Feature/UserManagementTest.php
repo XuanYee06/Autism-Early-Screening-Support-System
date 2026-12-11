@@ -18,10 +18,20 @@ class UserManagementTest extends TestCase
 
     private function makeUser(string $role = User::ROLE_PARENT, string $email = 'aisha@example.com'): User
     {
+        static $staffSerial = 0;
+        $isParent = $role === User::ROLE_PARENT;
+
         $user = new User([
-            'fullName' => 'Aisha binti Rahman',
+            'PFName' => $isParent ? 'Aisha' : null,
+            'PLName' => $isParent ? 'binti Rahman' : null,
+            'SFName' => $isParent ? null : 'NGO',
+            'SLName' => $isParent ? null : 'Staff',
+            'staffNo' => $isParent ? null : 'S001',
             'email' => $email,
             'phoneNo' => '012-3456789',
+            'street' => $isParent ? 'No. 12, Jalan Melati 3' : null,
+            'city' => $isParent ? 'Skudai' : null,
+            'postcode' => $isParent ? '81300' : null,
             'role' => $role,
             'accRegistrationDetails' => now(),
         ]);
@@ -39,11 +49,11 @@ class UserManagementTest extends TestCase
     private function childData(array $override = []): array
     {
         return array_merge([
-            'childName' => 'Adam Haikal bin Faiz',
-            'ic' => '250411-01-1235',
-            'dateOfBirth' => '2025-04-11',
+            'CFName' => 'Adam Haikal',
+            'CLName' => 'bin Faiz',
+            'childIC' => '250411-01-1235',
+            'DOB' => '2025-04-11',
             'gender' => 'Male',
-            'address' => 'No. 12, Jalan Melati 3, 81300 Skudai, Johor',
             'relationship' => 'Mother',
         ], $override);
     }
@@ -53,7 +63,7 @@ class UserManagementTest extends TestCase
     public function test_parent_can_register_and_password_is_hashed(): void
     {
         $this->post('/register', [
-            'fullName' => 'Aisha binti Rahman',
+            'PFName' => 'Aisha', 'PLName' => 'binti Rahman',
             'email' => 'Aisha@Example.com',
             'phoneNo' => '012-3456789',
             'password' => 'Secret123',
@@ -70,7 +80,7 @@ class UserManagementTest extends TestCase
     public function test_weak_password_is_rejected(): void
     {
         $this->from('/register')->post('/register', [
-            'fullName' => 'Aisha', 'email' => 'a@example.com', 'phoneNo' => '0123456789',
+            'PFName' => 'Aisha', 'PLName' => 'Rahman', 'email' => 'a@example.com', 'phoneNo' => '0123456789',
             'password' => 'abcdefgh', 'password_confirmation' => 'abcdefgh',
         ])->assertSessionHasErrors(['password' => AuthController::PASSWORD_MESSAGE]);
 
@@ -82,7 +92,7 @@ class UserManagementTest extends TestCase
         $this->makeUser();
 
         $this->from('/register')->post('/register', [
-            'fullName' => 'Other', 'email' => 'aisha@example.com', 'phoneNo' => '0123456789',
+            'PFName' => 'Other', 'PLName' => 'Person', 'email' => 'aisha@example.com', 'phoneNo' => '0123456789',
             'password' => 'Secret123', 'password_confirmation' => 'Secret123',
         ])->assertSessionHasErrors(['email' => 'An account with this email address already exists']);
     }
@@ -142,19 +152,19 @@ class UserManagementTest extends TestCase
     {
         $parent = $this->makeUser();
 
-        $this->asUser($parent)->post('/children', $this->childData(['ic' => '250411011235']))
+        $this->asUser($parent)->post('/children', $this->childData(['childIC' => '250411011235']))
             ->assertRedirect(route('children.index'));
 
         $child = Child::first();
         $this->assertSame($parent->userID, $child->parentID);
-        $this->assertSame('250411-01-1235', $child->ic);   // stored in one format
+        $this->assertSame('250411-01-1235', $child->childIC);   // stored in one format
     }
 
     public function test_ic_must_match_date_of_birth(): void
     {
         $this->asUser($this->makeUser())->from('/children/create')
-            ->post('/children', $this->childData(['dateOfBirth' => '2025-04-12']))
-            ->assertSessionHasErrors('ic');
+            ->post('/children', $this->childData(['DOB' => '2025-04-12']))
+            ->assertSessionHasErrors('childIC');
 
         $this->assertDatabaseCount('children', 0);
     }
@@ -162,8 +172,8 @@ class UserManagementTest extends TestCase
     public function test_badly_formatted_ic_is_rejected(): void
     {
         $this->asUser($this->makeUser())->from('/children/create')
-            ->post('/children', $this->childData(['ic' => '2504-1101-12']))
-            ->assertSessionHasErrors('ic');
+            ->post('/children', $this->childData(['childIC' => '2504-1101-12']))
+            ->assertSessionHasErrors('childIC');
     }
 
     public function test_duplicate_ic_is_rejected(): void
@@ -172,7 +182,7 @@ class UserManagementTest extends TestCase
         $this->asUser($parent)->post('/children', $this->childData());
 
         $this->asUser($parent)->from('/children/create')->post('/children', $this->childData())
-            ->assertSessionHasErrors(['ic' => 'A child profile with this IC number already exists']);
+            ->assertSessionHasErrors(['childIC' => 'A child profile with this IC number already exists']);
 
         $this->assertDatabaseCount('children', 1);
     }
@@ -184,15 +194,12 @@ class UserManagementTest extends TestCase
         $child = Child::first();
 
         $this->asUser($parent)->put("/children/{$child->childID}", [
-            'childName' => 'Adam Haikal',
-            'address' => 'New address, Johor Bahru',
-            'relationship' => 'Mother',
-            'ic' => '990101-01-1111',                       // ignored: IC is locked
+            'CFName' => 'Adam', 'CLName' => 'Haikal', 'relationship' => 'Guardian', 'childIC' => '990101-01-1111'                      // ignored: IC is locked
         ])->assertRedirect(route('children.index'));
 
         $child->refresh();
-        $this->assertSame('Adam Haikal', $child->childName);
-        $this->assertSame('250411-01-1235', $child->ic);
+        $this->assertSame('Adam Haikal', $child->Cname);
+        $this->assertSame('250411-01-1235', $child->childIC);
     }
 
     public function test_parent_cannot_see_or_edit_another_parents_child(): void
@@ -204,10 +211,10 @@ class UserManagementTest extends TestCase
         $other = $this->makeUser(User::ROLE_PARENT, 'other@example.com');
         $this->asUser($other)->get("/children/{$child->childID}")->assertNotFound();
         $this->asUser($other)->put("/children/{$child->childID}", [
-            'childName' => 'Hacked', 'address' => 'x', 'relationship' => 'Other',
+            'CFName' => 'Hacked', 'CLName' => 'X', 'relationship' => 'Guardian'
         ])->assertNotFound();
 
-        $this->assertSame('Adam Haikal bin Faiz', $child->fresh()->childName);
+        $this->assertSame('Adam Haikal bin Faiz', $child->fresh()->Cname);
     }
 
     // ------------------------------------------------- SDD v4 additions
@@ -225,7 +232,7 @@ class UserManagementTest extends TestCase
 
     public function test_google_account_without_password_cannot_log_in_with_the_form(): void
     {
-        $user = new User(['fullName' => 'G User', 'email' => 'g@example.com', 'role' => User::ROLE_PARENT, 'accRegistrationDetails' => now()]);
+        $user = new User(['PFName' => 'G', 'PLName' => 'User', 'email' => 'g@example.com', 'role' => User::ROLE_PARENT, 'accRegistrationDetails' => now()]);
         $user->save();
 
         $this->from('/login')->post('/login', ['email' => 'g@example.com', 'password' => 'anything1'])
@@ -237,11 +244,11 @@ class UserManagementTest extends TestCase
         $parent = $this->makeUser();
         $this->asUser($parent)->post('/children', $this->childData());   // 2025-04-11
         $this->asUser($parent)->post('/children', $this->childData([
-            'childName' => 'Aina', 'ic' => '241105-10-5678', 'dateOfBirth' => '2024-11-05',
+            'CFName' => 'Aina', 'CLName' => 'Test', 'childIC' => '241105-10-5678', 'DOB' => '2024-11-05',
         ]));
 
-        $names = (new \App\DataAccess\ChildDA())->findByParent($parent->userID)->pluck('childName')->all();
-        $this->assertSame(['Aina', 'Adam Haikal bin Faiz'], $names);
+        $names = (new \App\DataAccess\ChildDA())->findByParent($parent->userID)->pluck('Cname')->all();
+        $this->assertSame(['Aina Test', 'Adam Haikal bin Faiz'], $names);
     }
 
     public function test_parent_can_delete_own_child_without_records(): void

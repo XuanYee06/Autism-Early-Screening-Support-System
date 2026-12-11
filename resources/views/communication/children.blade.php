@@ -13,7 +13,7 @@
         <tbody>
         @foreach ($children as $child)
             <tr>
-                <td><b>{{ $child->childName }}</b></td>
+                <td><b>{{ $child->Cname }}</b></td>
                 <td>{{ $child->getAgeInMonths() }} months</td>
                 <td style="text-align:right;white-space:nowrap">
                     <a class="btn sm sec" href="{{ route('communication.history', $child->childID) }}">View history</a>

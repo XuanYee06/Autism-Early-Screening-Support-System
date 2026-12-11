@@ -1,7 +1,7 @@
 <?php $__env->startSection('title', 'Parent Dashboard'); ?>
 
 <?php $__env->startSection('content'); ?>
-<h1>Welcome, <?php echo e($authUser->fullName); ?></h1>
+<h1>Welcome, <?php echo e($authUser->Pname); ?></h1>
 <p class="sub">Your children and what you can do next.</p>
 
 <?php if(($unreadCount ?? 0) > 0): ?>
@@ -26,7 +26,7 @@
             <tbody>
             <?php $__currentLoopData = $children; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $child): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                 <tr>
-                    <td><b><?php echo e($child->childName); ?></b></td>
+                    <td><b><?php echo e($child->Cname); ?></b></td>
                     <td><?php echo e($child->getAgeInMonths()); ?> months</td>
                     <td style="text-align:right;white-space:nowrap">
                         <a href="<?php echo e(route('children.show', $child->childID)); ?>">View profile</a>

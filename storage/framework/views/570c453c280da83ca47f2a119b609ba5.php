@@ -6,8 +6,8 @@
 <h1><?php echo e($editing ? 'Edit child profile' : 'Add child profile'); ?></h1>
 <p class="sub">Fields marked <span class="req">*</span> are required. Details follow BPPOKU Bahagian A.</p>
 
-<?php if($errors->has('ic') && str_contains($errors->first('ic'), 'already exists')): ?>
-    <div class="alert e" role="alert"><?php echo e($errors->first('ic')); ?></div>
+<?php if($errors->has('childIC') && str_contains($errors->first('childIC'), 'already exists')): ?>
+    <div class="alert e" role="alert"><?php echo e($errors->first('childIC')); ?></div>
 <?php endif; ?>
 
 <div class="card">
@@ -15,10 +15,12 @@
         <?php echo csrf_field(); ?>
         <?php if($editing): ?> <?php echo method_field('PUT'); ?> <?php endif; ?>
 
-        <label for="childName">Full name (as in birth certificate) <span class="req">*</span></label>
-        <input id="childName" name="childName" value="<?php echo e(old('childName', $child->childName ?? '')); ?>" required
-               class="<?php echo e($errors->has('childName') ? 'invalid' : ''); ?>">
-        <?php $__errorArgs = ['childName'];
+        <div class="grid2">
+            <div>
+                <label for="CFName">First name <span class="req">*</span></label>
+                <input id="CFName" name="CFName" value="<?php echo e(old('CFName', $child->CFName ?? '')); ?>" required
+                    class="<?php echo e($errors->has('CFName') ? 'invalid' : ''); ?>">
+                <?php $__errorArgs = ['CFName'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }
@@ -26,17 +28,32 @@ $message = $__bag->first($__errorArgs[0]); ?><div class="err"><?php echo e($mess
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>
+            </div>
+            <div>
+                <label for="CLName">Last name <span class="req">*</span></label>
+                <input id="CLName" name="CLName" value="<?php echo e(old('CLName', $child->CLName ?? '')); ?>" required
+                    class="<?php echo e($errors->has('CLName') ? 'invalid' : ''); ?>">
+                <?php $__errorArgs = ['CLName'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?><div class="err"><?php echo e($message); ?></div><?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>
+            </div>
+        </div>
 
         <div class="grid2">
             <div>
-                <label for="ic">IC / MyKid number <span class="req">*</span></label>
+                <label for="childIC">IC / MyKid number <span class="req">*</span></label>
                 <?php if($editing): ?>
-                    <input id="ic" value="<?php echo e($child->ic); ?>" readonly>
+                    <input id="childIC" value="<?php echo e($child->childIC); ?>" readonly>
                     <div class="hint">IC number cannot be changed.</div>
                 <?php else: ?>
-                    <input id="ic" name="ic" value="<?php echo e(old('ic')); ?>" placeholder="YYMMDD-PB-###G" required
-                           class="<?php echo e($errors->has('ic') ? 'invalid' : ''); ?>">
-                    <?php $__errorArgs = ['ic'];
+                    <input id="childIC" name="childIC" value="<?php echo e(old('childIC')); ?>" placeholder="YYMMDD-PB-###G" required
+                           class="<?php echo e($errors->has('childIC') ? 'invalid' : ''); ?>">
+                    <?php $__errorArgs = ['childIC'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
 if (isset($message)) { $__messageOriginal = $message; }
@@ -47,13 +64,13 @@ unset($__errorArgs, $__bag); ?>
                 <?php endif; ?>
             </div>
             <div>
-                <label for="dateOfBirth">Date of birth <span class="req">*</span></label>
+                <label for="DOB">Date of birth <span class="req">*</span></label>
                 <?php if($editing): ?>
-                    <input id="dateOfBirth" value="<?php echo e($child->dateOfBirth->format('d/m/Y')); ?>" readonly>
+                    <input id="DOB" value="<?php echo e($child->DOB->format('d/m/Y')); ?>" readonly>
                 <?php else: ?>
-                    <input id="dateOfBirth" name="dateOfBirth" type="date" value="<?php echo e(old('dateOfBirth')); ?>" max="<?php echo e(now()->toDateString()); ?>" required
-                           class="<?php echo e($errors->has('dateOfBirth') ? 'invalid' : ''); ?>">
-                    <?php if($errors->has('dateOfBirth')): ?><div class="err"><?php echo e($errors->first('dateOfBirth')); ?></div><?php else: ?><div class="hint">Must match the first 6 digits of the IC (YYMMDD).</div><?php endif; ?>
+                    <input id="DOB" name="DOB" type="date" value="<?php echo e(old('DOB')); ?>" max="<?php echo e(now()->toDateString()); ?>" required
+                           class="<?php echo e($errors->has('DOB') ? 'invalid' : ''); ?>">
+                    <?php if($errors->has('DOB')): ?><div class="err"><?php echo e($errors->first('DOB')); ?></div><?php else: ?><div class="hint">Must match the first 6 digits of the IC (YYMMDD).</div><?php endif; ?>
                 <?php endif; ?>
             </div>
         </div>
@@ -78,16 +95,9 @@ endif;
 unset($__errorArgs, $__bag); ?>
         <?php endif; ?>
 
-        <label for="address">Home address <span class="req">*</span></label>
-        <textarea id="address" name="address" rows="2" required class="<?php echo e($errors->has('address') ? 'invalid' : ''); ?>"><?php echo e(old('address', $child->address ?? '')); ?></textarea>
-        <?php $__errorArgs = ['address'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?><div class="err"><?php echo e($message); ?></div><?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>
+        <label for="address">Home address</label>
+        <input id="address" value="<?php echo e($address); ?>" readonly>
+        <div class="hint">Copied from your address in <a href="<?php echo e(route('profile.show')); ?>">View Profile</a>. Change it there and it updates here.</div>
 
         <label for="relationship">Your relationship to the child <span class="req">*</span></label>
         <select id="relationship" name="relationship" required class="<?php echo e($errors->has('relationship') ? 'invalid' : ''); ?>">

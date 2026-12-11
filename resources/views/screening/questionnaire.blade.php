@@ -5,7 +5,7 @@
 @section('content')
 <a href="{{ route('screening.index') }}">&larr; Choose another child</a>
 <h1 style="margin-top:10px">M-CHAT-R screening</h1>
-<p class="sub">For <b>{{ $child->childName }}</b> ({{ $child->getAgeInMonths() }} months). Answer about how your child <i>usually</i> behaves.
+<p class="sub">For <b>{{ $child->Cname }}</b> ({{ $child->getAgeInMonths() }} months). Answer about how your child <i>usually</i> behaves.
     If you have seen a behaviour only a few times and your child does not usually do it, answer No. All 20 questions are required.</p>
 
 @if ($error)

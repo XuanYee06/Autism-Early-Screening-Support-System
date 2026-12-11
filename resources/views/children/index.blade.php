@@ -20,9 +20,9 @@
             <tbody>
             @foreach ($children as $child)
                 <tr>
-                    <td><b>{{ $child->childName }}</b></td>
-                    <td>{{ $child->ic }}</td>
-                    <td>{{ $child->dateOfBirth->format('d M Y') }}</td>
+                    <td><b>{{ $child->Cname }}</b></td>
+                    <td>{{ $child->childIC }}</td>
+                    <td>{{ $child->DOB->format('d M Y') }}</td>
                     <td>{{ $child->gender }}</td>
                     <td>{{ $child->relationship }}</td>
                     <td style="white-space:nowrap">

@@ -14,16 +14,17 @@
 <div class="card">
     <table>
         <tr><th style="width:35%">User ID</th><td>{{ $user->userID }}</td></tr>
-        <tr><th>Full name</th><td>{{ $user->fullName }}</td></tr>
+        <tr><th>First name</th><td>{{ $user->PFName }}</td></tr>
+        <tr><th>Last name</th><td>{{ $user->PLName }}</td></tr>
         <tr><th>Email</th><td>{{ $user->email }}</td></tr>
         <tr><th>Phone number</th><td>{{ $user->phoneNo ?: 'Not provided yet' }}</td></tr>
         <tr><th>Street</th><td>{{ $user->street ?: 'Not provided yet' }}</td></tr>
         <tr><th>City</th><td>{{ $user->city ?: 'Not provided yet' }}</td></tr>
         <tr><th>Postcode</th><td>{{ $user->postcode ?: 'Not provided yet' }}</td></tr>
     </table>
-    @unless ($user->street)
-        <p class="hint">You have not added your address yet. Click Edit profile to add it.</p>
-    @endunless
+    @if ($user->getFullAddress() === null)
+        <p class="hint">Please add your address with Edit profile. It is needed before you can add a child, because each child's home address is copied from it.</p>
+    @endif
 </div>
 
 <h2 style="margin:26px 0 10px">My children</h2>
@@ -36,9 +37,9 @@
             <tbody>
             @foreach ($children as $child)
                 <tr>
-                    <td><a href="{{ route('children.show', $child->childID) }}"><b>{{ $child->childName }}</b></a></td>
-                    <td>{{ $child->ic }}</td>
-                    <td>{{ $child->dateOfBirth->format('d M Y') }}</td>
+                    <td><a href="{{ route('children.show', $child->childID) }}"><b>{{ $child->Cname }}</b></a></td>
+                    <td>{{ $child->childIC }}</td>
+                    <td>{{ $child->DOB->format('d M Y') }}</td>
                     <td>{{ $child->relationship }}</td>
                 </tr>
             @endforeach

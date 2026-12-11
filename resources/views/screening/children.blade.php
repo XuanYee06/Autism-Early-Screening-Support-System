@@ -14,7 +14,7 @@
         @foreach ($children as $child)
             @php($age = $child->getAgeInMonths())
             <tr>
-                <td><b>{{ $child->childName }}</b></td>
+                <td><b>{{ $child->Cname }}</b></td>
                 <td>
                     {{ $age }} months
                     @if ($age < $minAge || $age > $maxAge)

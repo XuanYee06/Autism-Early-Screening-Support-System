@@ -107,6 +107,7 @@
             @else
                 <a href="{{ route('ngo.dashboard') }}" class="{{ request()->routeIs('ngo.dashboard') ? 'on' : '' }}">{{ __('Dashboard') }}</a>
                 <a href="{{ route('ngo.statistics') }}" class="{{ request()->routeIs('ngo.statistics') ? 'on' : '' }}">{{ __('Analytics') }}</a>
+                <a href="{{ route('staff.profile') }}" class="{{ request()->routeIs('staff.profile') ? 'on' : '' }}">{{ __('View Profile') }}</a>
             @endif
             <form method="POST" action="{{ route('logout') }}">@csrf<button class="linkbtn" type="submit">{{ __('Log out') }}</button></form>
         </nav>

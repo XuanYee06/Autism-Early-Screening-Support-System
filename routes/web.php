@@ -80,4 +80,5 @@ Route::middleware('jwt:NGO_STAFF')->group(function () {
     // ---- P004 UC07 View Statistics
     Route::get('/ngo/dashboard', [AnalyticsController::class, 'showDashboard'])->name('ngo.dashboard');
     Route::get('/ngo/statistics', [AnalyticsController::class, 'viewStatistics'])->name('ngo.statistics');
+    Route::get('/staff/profile', [ProfileController::class, 'showStaffProfile'])->name('staff.profile');
 });

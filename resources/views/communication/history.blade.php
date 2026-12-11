@@ -5,7 +5,7 @@
 @section('content')
 <a href="{{ route('communication.index') }}">&larr; Back to child list</a>
 <h1 style="text-align:center;margin-top:10px">Communication History</h1>
-<p class="sub" style="text-align:center">{{ $child->childName }} &middot; the pictures that were tapped</p>
+<p class="sub" style="text-align:center">{{ $child->Cname }} &middot; the pictures that were tapped</p>
 
 <form method="GET" action="{{ route('communication.history', $child->childID) }}" style="display:flex;gap:10px;justify-content:center;align-items:flex-end">
     <div>

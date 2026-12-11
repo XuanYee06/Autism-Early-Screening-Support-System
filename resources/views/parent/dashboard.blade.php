@@ -3,7 +3,7 @@
 @section('title', 'Parent Dashboard')
 
 @section('content')
-<h1>Welcome, {{ $authUser->fullName }}</h1>
+<h1>Welcome, {{ $authUser->Pname }}</h1>
 <p class="sub">Your children and what you can do next.</p>
 
 @if (($unreadCount ?? 0) > 0)
@@ -28,7 +28,7 @@
             <tbody>
             @foreach ($children as $child)
                 <tr>
-                    <td><b>{{ $child->childName }}</b></td>
+                    <td><b>{{ $child->Cname }}</b></td>
                     <td>{{ $child->getAgeInMonths() }} months</td>
                     <td style="text-align:right;white-space:nowrap">
                         <a href="{{ route('children.show', $child->childID) }}">View profile</a>

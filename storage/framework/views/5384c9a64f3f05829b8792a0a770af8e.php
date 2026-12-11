@@ -103,9 +103,11 @@
                 <a href="<?php echo e(route('screening.index')); ?>" class="<?php echo e(request()->routeIs('screening.*') ? 'on' : ''); ?>"><?php echo e(__('Screening')); ?></a>
                 <a href="<?php echo e(route('communication.index')); ?>" class="<?php echo e(request()->routeIs('communication.*') ? 'on' : ''); ?>"><?php echo e(__('Communication')); ?></a>
                 <a href="<?php echo e(route('notifications.index')); ?>" class="<?php echo e(request()->routeIs('notifications.*') ? 'on' : ''); ?>"><?php echo e(__('Notifications')); ?> <?php if(($unreadCount ?? 0) > 0): ?> <span class="count"><?php echo e($unreadCount); ?></span><?php endif; ?></a>
+                <a href="<?php echo e(route('profile.show')); ?>" class="<?php echo e(request()->routeIs('profile.*') ? 'on' : ''); ?>"><?php echo e(__('View Profile')); ?></a>
             <?php else: ?>
                 <a href="<?php echo e(route('ngo.dashboard')); ?>" class="<?php echo e(request()->routeIs('ngo.dashboard') ? 'on' : ''); ?>"><?php echo e(__('Dashboard')); ?></a>
                 <a href="<?php echo e(route('ngo.statistics')); ?>" class="<?php echo e(request()->routeIs('ngo.statistics') ? 'on' : ''); ?>"><?php echo e(__('Analytics')); ?></a>
+                <a href="<?php echo e(route('staff.profile')); ?>" class="<?php echo e(request()->routeIs('staff.profile') ? 'on' : ''); ?>"><?php echo e(__('View Profile')); ?></a>
             <?php endif; ?>
             <form method="POST" action="<?php echo e(route('logout')); ?>"><?php echo csrf_field(); ?><button class="linkbtn" type="submit"><?php echo e(__('Log out')); ?></button></form>
         </nav>

@@ -17,10 +17,20 @@ abstract class TestCase extends BaseTestCase
 
     protected function createAccount(string $role = User::ROLE_PARENT, ?string $email = null): User
     {
+        static $staffSerial = 0;
+        $isParent = $role === User::ROLE_PARENT;
+
         $user = new User([
-            'fullName' => $role === User::ROLE_PARENT ? 'Aisha binti Rahman' : 'NGO Staff',
+            'PFName' => $isParent ? 'Aisha' : null,
+            'PLName' => $isParent ? 'binti Rahman' : null,
+            'SFName' => $isParent ? null : 'NGO',
+            'SLName' => $isParent ? null : 'Staff',
+            'staffNo' => $isParent ? null : 'S' . str_pad((string) ++$staffSerial, 3, '0', STR_PAD_LEFT),
             'email' => $email ?? uniqid('user') . '@example.com',
             'phoneNo' => '012-3456789',
+            'street' => $isParent ? 'No. 12, Jalan Melati 3' : null,
+            'city' => $isParent ? 'Skudai' : null,
+            'postcode' => $isParent ? '81300' : null,
             'role' => $role,
             'accRegistrationDetails' => now(),
         ]);
@@ -45,11 +55,12 @@ abstract class TestCase extends BaseTestCase
 
         $child = new Child([
             'parentID' => $parent->userID,
-            'childName' => $name,
-            'ic' => $dob->format('ymd') . '-14-' . $serial,
-            'dateOfBirth' => $dob->toDateString(),
+            'CFName' => $name,
+            'CLName' => 'Test',
+            'childIC' => $dob->format('ymd') . '-14-' . $serial,
+            'DOB' => $dob->toDateString(),
             'gender' => 'Male',
-            'address' => 'No. 12, Jalan Melati 3, 81300 Skudai, Johor',
+            'address' => 'No. 12, Jalan Meranti 3, 81300 Skudai',
             'relationship' => 'Mother',
         ]);
         $child->parentID = $parent->userID;

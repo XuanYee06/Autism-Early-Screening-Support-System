@@ -5,7 +5,7 @@
 @section('content')
 @php($labels = ['LOW' => 'Low risk', 'MEDIUM' => 'Medium risk', 'HIGH' => 'High risk'])
 <h1>Screening result</h1>
-<p class="sub">For {{ $child->childName }} &middot; {{ $test->dateTaken->format('d M Y') }}</p>
+<p class="sub">For {{ $child->Cname }} &middot; {{ $test->dateTaken->format('d M Y') }}</p>
 
 <div class="card">
     <div style="display:flex;align-items:baseline;gap:12px">

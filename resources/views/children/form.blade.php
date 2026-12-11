@@ -8,8 +8,8 @@
 <h1>{{ $editing ? 'Edit child profile' : 'Add child profile' }}</h1>
 <p class="sub">Fields marked <span class="req">*</span> are required. Details follow BPPOKU Bahagian A.</p>
 
-@if ($errors->has('ic') && str_contains($errors->first('ic'), 'already exists'))
-    <div class="alert e" role="alert">{{ $errors->first('ic') }}</div>
+@if ($errors->has('childIC') && str_contains($errors->first('childIC'), 'already exists'))
+    <div class="alert e" role="alert">{{ $errors->first('childIC') }}</div>
 @endif
 
 <div class="card">
@@ -17,31 +17,41 @@
         @csrf
         @if ($editing) @method('PUT') @endif
 
-        <label for="childName">Full name (as in birth certificate) <span class="req">*</span></label>
-        <input id="childName" name="childName" value="{{ old('childName', $child->childName ?? '') }}" required
-               class="{{ $errors->has('childName') ? 'invalid' : '' }}">
-        @error('childName')<div class="err">{{ $message }}</div>@enderror
+        <div class="grid2">
+            <div>
+                <label for="CFName">First name <span class="req">*</span></label>
+                <input id="CFName" name="CFName" value="{{ old('CFName', $child->CFName ?? '') }}" required
+                    class="{{ $errors->has('CFName') ? 'invalid' : '' }}">
+                @error('CFName')<div class="err">{{ $message }}</div>@enderror
+            </div>
+            <div>
+                <label for="CLName">Last name <span class="req">*</span></label>
+                <input id="CLName" name="CLName" value="{{ old('CLName', $child->CLName ?? '') }}" required
+                    class="{{ $errors->has('CLName') ? 'invalid' : '' }}">
+                @error('CLName')<div class="err">{{ $message }}</div>@enderror
+            </div>
+        </div>
 
         <div class="grid2">
             <div>
-                <label for="ic">IC / MyKid number <span class="req">*</span></label>
+                <label for="childIC">IC / MyKid number <span class="req">*</span></label>
                 @if ($editing)
-                    <input id="ic" value="{{ $child->ic }}" readonly>
+                    <input id="childIC" value="{{ $child->childIC }}" readonly>
                     <div class="hint">IC number cannot be changed.</div>
                 @else
-                    <input id="ic" name="ic" value="{{ old('ic') }}" placeholder="YYMMDD-PB-###G" required
-                           class="{{ $errors->has('ic') ? 'invalid' : '' }}">
-                    @error('ic')<div class="err">{{ $message }}</div>@enderror
+                    <input id="childIC" name="childIC" value="{{ old('childIC') }}" placeholder="YYMMDD-PB-###G" required
+                           class="{{ $errors->has('childIC') ? 'invalid' : '' }}">
+                    @error('childIC')<div class="err">{{ $message }}</div>@enderror
                 @endif
             </div>
             <div>
-                <label for="dateOfBirth">Date of birth <span class="req">*</span></label>
+                <label for="DOB">Date of birth <span class="req">*</span></label>
                 @if ($editing)
-                    <input id="dateOfBirth" value="{{ $child->dateOfBirth->format('d/m/Y') }}" readonly>
+                    <input id="DOB" value="{{ $child->DOB->format('d/m/Y') }}" readonly>
                 @else
-                    <input id="dateOfBirth" name="dateOfBirth" type="date" value="{{ old('dateOfBirth') }}" max="{{ now()->toDateString() }}" required
-                           class="{{ $errors->has('dateOfBirth') ? 'invalid' : '' }}">
-                    @if ($errors->has('dateOfBirth'))<div class="err">{{ $errors->first('dateOfBirth') }}</div>@else<div class="hint">Must match the first 6 digits of the IC (YYMMDD).</div>@endif
+                    <input id="DOB" name="DOB" type="date" value="{{ old('DOB') }}" max="{{ now()->toDateString() }}" required
+                           class="{{ $errors->has('DOB') ? 'invalid' : '' }}">
+                    @if ($errors->has('DOB'))<div class="err">{{ $errors->first('DOB') }}</div>@else<div class="hint">Must match the first 6 digits of the IC (YYMMDD).</div>@endif
                 @endif
             </div>
         </div>
@@ -58,9 +68,9 @@
             @error('gender')<div class="err">{{ $message }}</div>@enderror
         @endif
 
-        <label for="address">Home address <span class="req">*</span></label>
-        <textarea id="address" name="address" rows="2" required class="{{ $errors->has('address') ? 'invalid' : '' }}">{{ old('address', $child->address ?? '') }}</textarea>
-        @error('address')<div class="err">{{ $message }}</div>@enderror
+        <label for="address">Home address</label>
+        <input id="address" value="{{ $address }}" readonly>
+        <div class="hint">Copied from your address in <a href="{{ route('profile.show') }}">View Profile</a>. Change it there and it updates here.</div>
 
         <label for="relationship">Your relationship to the child <span class="req">*</span></label>
         <select id="relationship" name="relationship" required class="{{ $errors->has('relationship') ? 'invalid' : '' }}">
