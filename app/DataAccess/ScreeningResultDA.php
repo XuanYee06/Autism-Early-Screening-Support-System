@@ -27,6 +27,25 @@ class ScreeningResultDA
         return ScreeningResult::all();
     }
 
+    /**
+     * Finds the latest screening result for each child.
+     * Returns only children whose latest result is MEDIUM or HIGH.
+     * Includes child and parent information for the NGO Analytics page.
+     */
+    public function findLatestMediumOrHighResults(): Collection
+    {
+        return ScreeningResult::with(['child.parent'])
+            ->orderByDesc('reportDate')
+            ->orderByDesc('screeningResultID')
+            ->get()
+            ->unique('childID')
+            ->filter(function ($result) {
+                return in_array($result->riskLevel, ['MEDIUM', 'HIGH'], true);
+            })
+            ->values();
+    }
+
+
     /** UPDATE followUpCount. True if the row was saved. */
     public function updateFollowUpCount(ScreeningResult $result): bool
     {

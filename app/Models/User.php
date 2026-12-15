@@ -120,9 +120,14 @@ class User extends Authenticatable
         return Hash::check($password, $this->password);
     }
 
+    /**
+     * Role check, ignoring case. The database stores 'NGO_Staff' (Section 5.2.1),
+     * while the routes (jwt:NGO_STAFF), the login form and the layout use 'NGO_STAFF'.
+     * A strict === made every NGO staff page return 403 and the NGO login fail.
+     */
     public function hasRole(string $role): bool
     {
-        return $this->role === $role;
+        return strcasecmp((string) $this->role, $role) === 0;
     }
 
     /** Assigns a parent's new account details. Returns false if any value is empty. */

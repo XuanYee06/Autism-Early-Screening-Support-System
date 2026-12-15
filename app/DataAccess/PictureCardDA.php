@@ -32,4 +32,34 @@ class PictureCardDA
     {
         return PictureCard::find($cardID);
     }
+
+    /**
+     * Inserts any default card from config/aac_cards.php that is missing and
+     * returns how many were added. Used by PictureCardSeeder and, as a safety net,
+     * by the AAC board: if the database was migrated without --seed the board
+     * would otherwise be empty.
+     */
+    public function ensureDefaultCards(): int
+    {
+        $defaults = (array) config('aac_cards', []);
+        if (PictureCard::where('isCustom', false)->count() >= count($defaults)) {
+            return 0;
+        }
+
+        $added = 0;
+        foreach ($defaults as [$category, $name, $speech, $image]) {
+            $card = PictureCard::firstOrCreate(
+                ['cardName' => $name, 'categoryName' => $category, 'isCustom' => false],
+                [
+                    'parentID' => null,
+                    'imageURL' => '/images/aac/' . $image . '.svg',
+                    'audioPrompt' => 'web-speech',
+                    'speechText' => $speech,
+                ]
+            );
+            $added += $card->wasRecentlyCreated ? 1 : 0;
+        }
+
+        return $added;
+    }
 }

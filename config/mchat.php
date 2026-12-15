@@ -1,13 +1,21 @@
 <?php
 
 /*
-| The 20 M-CHAT-R questions in order, as worded in the SDD (Figure 6.2.2.2).
+| The 20 official M-CHAT-R questions in order, as worded in the SDD (Figure 6.2.2.2).
 | Based on the M-CHAT-R (Robins, Fein & Barton, 2009).
 | For items 2, 5 and 12 a "Yes" answer is the at-risk answer; for all
 | other items "No" is the at-risk answer.
+|
+| The live questionnaire is stored in the `mchat_questions` table and NGO staff
+| edit it at /ngo/questions. This file is the official version: it fills the
+| table on first migrate and is what "Restore official M-CHAT-R" goes back to.
 */
 return [
     'reverse_items' => [2, 5, 12],
+
+    // Official cut-offs: 0–2 Low, 3–7 Medium, 8–20 High.
+    'low_max' => 2,
+    'medium_max' => 7,
 
     'questions' => [
         1 => 'If you point at something far away, does your child look where you point?',

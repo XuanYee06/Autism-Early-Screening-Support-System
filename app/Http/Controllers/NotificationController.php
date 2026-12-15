@@ -25,6 +25,52 @@ class NotificationController extends Controller
     {
     }
 
+    /** Displays the notification form for NGO staff. */
+    public function showStaffNotificationForm(Request $request): View
+    {
+        $parents = User::where('role', User::ROLE_PARENT)
+            ->get();
+
+        $selectedParentID = $request->query('parentID');
+
+        return view('notifications.create', [
+            'parents' => $parents,
+            'selectedParentID' => $selectedParentID,
+        ]);
+    }
+
+
+    /** Saves a notification created by NGO staff. */
+    public function storeStaffNotification(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'parentID' => 'required|integer|exists:users,userID',
+            'message' => 'required|string|max:255',
+        ]);
+
+        $parent = User::find($validated['parentID']);
+
+        if ($parent === null || ! $parent->hasRole(User::ROLE_PARENT)) {
+            return back()
+                ->withInput()
+                ->withErrors(['parentID' => 'Please select a valid parent.']);
+        }
+
+        $saved = $this->createNotification(
+            (int) $parent->userID,
+            $validated['message']
+        );
+
+        if (! $saved) {
+            return back()
+                ->withInput()
+                ->withErrors(['notification' => 'Failed to send notification.']);
+        }
+
+        return back()->with('success', 'Notification sent successfully.');
+    }
+
+
     /** Creates the automatic reminder for a completed screening result. True if it was saved. */
     public function processScreeningResult(ScreeningResult $result): bool
     {

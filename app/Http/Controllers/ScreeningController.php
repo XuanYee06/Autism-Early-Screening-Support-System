@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\DataAccess\ChildDA;
+use App\DataAccess\MchatQuestionDA;
 use App\DataAccess\ScreeningResultDA;
 use App\DataAccess\ScreeningTestDA;
 use App\Models\Child;
@@ -11,6 +12,7 @@ use App\Models\ScreeningTest;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
@@ -26,12 +28,14 @@ class ScreeningController extends Controller
     public const SAVE_ERROR = 'The test could not be saved. Please submit again.';
     public const RESULT_ERROR = 'The result cannot be displayed. Please try again.';
     public const REMINDER_ERROR = 'The follow-up reminder could not be created. Your result is still saved on your dashboard.';
+    public const NO_QUESTIONS = 'The screening questionnaire is not available right now. Please try again later.';
 
     public function __construct(
         private ChildDA $childDA,
         private ScreeningTestDA $testDA,
         private ScreeningResultDA $resultDA,
         private NotificationController $notificationController,
+        private MchatQuestionDA $questionDA,
     ) {
     }
 
@@ -61,7 +65,11 @@ class ScreeningController extends Controller
         }
 
         if (! $this->isAgeEligible($child->getAgeInMonths(now()))) {
-            return redirect()->route('screening.index')->withErrors(['child' => $this->ageMessage()]);
+            return redirect()->route('screening.index')->withErrors(['child' => $child->Cname . ' cannot do the screening. ' . $child->screeningEligibilityText() . '.']);
+        }
+
+        if ($this->getQuestions()->isEmpty()) {
+            return redirect()->route('screening.index')->withErrors(['child' => self::NO_QUESTIONS]);
         }
 
         return $this->questionnaire($child);
@@ -73,10 +81,10 @@ class ScreeningController extends Controller
             && $ageInMonths <= (int) config('aesss.mchat_max_months');
     }
 
-    /** The 20 M-CHAT-R questions in order: [number => text]. */
-    public function getQuestions(): array
+    /** The questions parents answer, in order (the 20 M-CHAT-R items unless NGO staff changed them). */
+    public function getQuestions(): Collection
     {
-        return (array) config('mchat.questions');
+        return $this->questionDA->getActiveQuestions();
     }
 
     /** SD005: score the answers, save the test and the result, then show the result. */
@@ -89,11 +97,16 @@ class ScreeningController extends Controller
         }
 
         if (! $this->isAgeEligible($child->getAgeInMonths(now()))) {
-            return redirect()->route('screening.index')->withErrors(['child' => $this->ageMessage()]);
+            return redirect()->route('screening.index')->withErrors(['child' => $child->Cname . ' cannot do the screening. ' . $child->screeningEligibilityText() . '.']);
+        }
+
+        $questions = $this->getQuestions();
+        if ($questions->isEmpty()) {
+            return redirect()->route('screening.index')->withErrors(['child' => self::NO_QUESTIONS]);
         }
 
         $answers = (array) $request->input('answers', []);
-        $test = $this->buildTest($parentID, $child, $answers);
+        $test = $this->buildTest($parentID, $child, $answers, $questions);
 
         $unanswered = $test->getUnansweredQuestions();
         if ($unanswered !== []) {
@@ -114,11 +127,11 @@ class ScreeningController extends Controller
         return redirect()->route('screening.result', $testID);
     }
 
-    public function buildTest(int $parentID, Child $child, array $answers): ScreeningTest
+    public function buildTest(int $parentID, Child $child, array $answers, ?iterable $questions = null): ScreeningTest
     {
         $test = new ScreeningTest();
         $test->createTest($parentID, $child);
-        $test->recordAnswers($answers);
+        $test->recordAnswers($answers, $questions);
 
         return $test;
     }
@@ -195,6 +208,7 @@ class ScreeningController extends Controller
         return view('screening.questionnaire', [
             'child' => $child,
             'questions' => $this->getQuestions(),
+            'isOfficial' => $this->questionDA->isOfficialQuestionnaire(),
             'answers' => $answers,
             'unanswered' => $unanswered,
             'error' => $error,

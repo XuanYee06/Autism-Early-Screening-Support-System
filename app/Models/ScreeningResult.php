@@ -67,7 +67,11 @@ class ScreeningResult extends Model
 
     public function needsReminder(): bool
     {
-        return in_array($this->riskLevel, [ScreeningTest::MEDIUM, ScreeningTest::HIGH], true);
+        return in_array($this->riskLevel, [
+            ScreeningTest::LOW,
+            ScreeningTest::MEDIUM,
+            ScreeningTest::HIGH
+        ], true);
     }
 
     public function increaseFollowUpCount(): void

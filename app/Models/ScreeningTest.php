@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\DataAccess\MchatQuestionDA;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -17,7 +18,7 @@ class ScreeningTest extends Model
     public const LOW = 'LOW';
     public const MEDIUM = 'MEDIUM';
     public const HIGH = 'HIGH';
-    public const QUESTION_COUNT = 20;
+    public const QUESTION_COUNT = 20;   // official M-CHAT-R; NGO staff can change the live set
 
     protected $table = 'screening_tests';
     protected $primaryKey = 'testID';
@@ -53,45 +54,57 @@ class ScreeningTest extends Model
     }
 
     /**
-     * Stores the 20 answers in question order. $answers is keyed by question
-     * number (1–20); a missing answer is stored as null so it can be reported.
+     * Stores the answers for the given questions, in question order.
+     * $answers is keyed by questionID. Each entry keeps a copy of the question
+     * text and its at-risk answer, so an old test still scores and reads the same
+     * after NGO staff edit the questionnaire. A missing answer is stored as null.
+     *
+     * $questions defaults to the questions parents currently see.
      */
-    public function recordAnswers(array $answers): void
+    public function recordAnswers(array $answers, ?iterable $questions = null): void
     {
         $list = [];
-        for ($n = 1; $n <= self::QUESTION_COUNT; $n++) {
-            $value = $answers[$n] ?? null;
-            $list[] = in_array($value, ['Yes', 'No'], true) ? $value : null;
+        $number = 0;
+        foreach ($questions ?? self::currentQuestions() as $question) {
+            $value = $answers[$question->questionID] ?? null;
+            $list[] = [
+                'questionID' => (int) $question->questionID,
+                'number' => ++$number,
+                'question' => $question->questionText,
+                'atRiskAnswer' => $question->atRiskAnswer,
+                'answer' => in_array($value, MchatQuestion::ANSWERS, true) ? $value : null,
+            ];
         }
 
         $this->questionAnswers = $list;
         $this->dateTaken = now();
     }
 
-    /** Question numbers that are not answered with "Yes" or "No" (empty if all 20 are). */
+    /** Number of questions in this test (20 for the official M-CHAT-R). */
+    public function getQuestionCount(): int
+    {
+        return count($this->questionAnswers ?? []);
+    }
+
+    /** Question numbers (1, 2, …) not answered with "Yes" or "No"; empty if all are. */
     public function getUnansweredQuestions(): array
     {
-        $answers = $this->questionAnswers ?? [];
         $unanswered = [];
-        for ($n = 1; $n <= self::QUESTION_COUNT; $n++) {
-            if (! in_array($answers[$n - 1] ?? null, ['Yes', 'No'], true)) {
-                $unanswered[] = $n;
+        foreach ($this->entries() as $entry) {
+            if (! in_array($entry['answer'], MchatQuestion::ANSWERS, true)) {
+                $unanswered[] = $entry['number'];
             }
         }
 
         return $unanswered;
     }
 
-    /** Official M-CHAT-R scoring: "Yes" scores on items 2, 5 and 12; "No" scores on the rest. */
+    /** One point for every answer that matches the question's at-risk answer. */
     public function calculateScore(): int
     {
-        $reverse = (array) config('mchat.reverse_items', [2, 5, 12]);
-        $answers = $this->questionAnswers ?? [];
         $score = 0;
-
-        for ($n = 1; $n <= self::QUESTION_COUNT; $n++) {
-            $answer = $answers[$n - 1] ?? null;
-            if (in_array($n, $reverse, true) ? $answer === 'Yes' : $answer === 'No') {
+        foreach ($this->entries() as $entry) {
+            if ($entry['answer'] !== null && $entry['answer'] === $entry['atRiskAnswer']) {
                 $score++;
             }
         }
@@ -101,17 +114,74 @@ class ScreeningTest extends Model
         return $score;
     }
 
-    /** 0–2 Low, 3–7 Medium, 8–20 High. */
-    public function determineRiskLevel(): string
+    /**
+     * Official cut-offs: 0–2 Low, 3–7 Medium, 8–20 High. NGO staff can change
+     * them at /ngo/questions; without arguments the saved cut-offs are used.
+     */
+    public function determineRiskLevel(?int $lowMax = null, ?int $mediumMax = null): string
     {
+        if ($lowMax === null || $mediumMax === null) {
+            [$savedLow, $savedMedium] = self::currentCutOffs();
+            $lowMax ??= $savedLow;
+            $mediumMax ??= $savedMedium;
+        }
+
         $score = (int) $this->totalScore;
 
         $this->riskLevel = match (true) {
-            $score <= 2 => self::LOW,
-            $score <= 7 => self::MEDIUM,
+            $score <= $lowMax => self::LOW,
+            $score <= $mediumMax => self::MEDIUM,
             default => self::HIGH,
         };
 
         return $this->riskLevel;
+    }
+
+    // -------------------------------------------------------------- helpers
+
+    /**
+     * The stored answers as entries. Tests saved before the questions became
+     * editable hold a plain list of 20 "Yes"/"No" values; those are read with
+     * the official items and at-risk answers.
+     */
+    private function entries(): array
+    {
+        $reverse = (array) config('mchat.reverse_items', [2, 5, 12]);
+        $entries = [];
+        foreach (array_values($this->questionAnswers ?? []) as $i => $item) {
+            if (is_array($item)) {
+                $entries[] = [
+                    'number' => (int) ($item['number'] ?? $i + 1),
+                    'answer' => $item['answer'] ?? null,
+                    'atRiskAnswer' => $item['atRiskAnswer'] ?? 'No',
+                ];
+            } else {
+                $n = $i + 1;
+                $entries[] = [
+                    'number' => $n,
+                    'answer' => in_array($item, MchatQuestion::ANSWERS, true) ? $item : null,
+                    'atRiskAnswer' => in_array($n, $reverse, true) ? 'Yes' : 'No',
+                ];
+            }
+        }
+
+        return $entries;
+    }
+
+    private static function currentQuestions(): iterable
+    {
+        return app(MchatQuestionDA::class)->getActiveQuestions();
+    }
+
+    /** [lowMax, mediumMax] from mchat_settings, or the official 2 and 7 if they cannot be read. */
+    private static function currentCutOffs(): array
+    {
+        try {
+            $settings = app(MchatQuestionDA::class)->getSettings();
+
+            return [(int) $settings->lowMax, (int) $settings->mediumMax];
+        } catch (\Throwable $e) {
+            return [(int) config('mchat.low_max', 2), (int) config('mchat.medium_max', 7)];
+        }
     }
 }

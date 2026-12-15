@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\MessageBag;
 use Illuminate\View\View;
 use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\InvalidStateException;
 use Symfony\Component\HttpFoundation\Cookie;
 
 /**
@@ -115,11 +116,16 @@ class AuthController extends Controller
     /** US001 main flow step 3. Messages follow E3 in Section 2.4. */
     public function login(Request $request): RedirectResponse
     {
+        // The form sends NGO_STAFF while the stored role is NGO_Staff: compare in upper case.
+        if ($request->filled('role')) {
+            $request->merge(['role' => strtoupper((string) $request->input('role'))]);
+        }
+
         $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required'],
-            'role' => ['nullable', 'in:' . User::ROLE_PARENT . ',' . User::ROLE_NGO_STAFF],
-        ], ['required' => 'This field is required']);
+            'role' => ['nullable', 'in:' . strtoupper(User::ROLE_PARENT) . ',' . strtoupper(User::ROLE_NGO_STAFF)],
+        ], ['required' => 'This field is required', 'role.in' => 'Please select Parent or NGO Staff.']);
 
         $user = $this->userDA->findByEmail($request->input('email'));
         if ($user === null) {
@@ -144,8 +150,17 @@ class AuthController extends Controller
     }
 
     /** US001 A1: send the user to Google's consent screen (OAuth 2.0). */
-    public function loginWithGoogle(): RedirectResponse
+    public function loginWithGoogle(Request $request): RedirectResponse
     {
+        // Google returns to APP_URL (http://127.0.0.1:8000). If the user opened the site as
+        // http://localhost:8000, the session cookie that holds the OAuth "state" is not sent
+        // back and Socialite throws InvalidStateException. Start on the APP_URL host instead.
+        $appUrl = rtrim((string) config('app.url'), '/');
+        if ($appUrl !== '' && parse_url($appUrl, PHP_URL_PATH) === null
+            && strcasecmp($request->getSchemeAndHttpHost(), $appUrl) !== 0) {
+            return redirect()->away($appUrl . '/auth/google');
+        }
+
         if (! config('services.google.client_id') || ! config('services.google.client_secret')) {
             return redirect()->route('login')->withErrors([
                 'email' => 'Google sign-in is not set up yet. Run configure.bat and enter your Google Client ID and Client secret.',
@@ -160,6 +175,10 @@ class AuthController extends Controller
     {
         try {
             $googleUser = Socialite::driver('google')->user();
+        } catch (InvalidStateException $e) {
+            return redirect()->route('login')->withErrors([
+                'email' => 'Google sign-in timed out or was started from a different address. Please click "Sign in with Google" again.',
+            ]);
         } catch (\Throwable $e) {
             report($e);
             $reason = config('app.debug') ? ' (' . $e->getMessage() . ')' : '';

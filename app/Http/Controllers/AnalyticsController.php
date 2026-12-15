@@ -11,8 +11,8 @@ use Illuminate\View\View;
 /**
  * Domain Layer – <<controller>> AnalyticsController (P004 Metrics Signals, UC07)
  *
- * Runs behind jwt:NGO_STAFF. Method names follow Table 4.18. Only totals are
- * shown; no child or parent details reach the NGO view.
+ * Runs behind jwt:NGO_STAFF. Method names follow Table 4.18.
+ * Displays screening statistics and children with the latest MEDIUM or HIGH risk.
  */
 class AnalyticsController extends Controller
 {
@@ -34,14 +34,27 @@ class AnalyticsController extends Controller
     {
         try {
             $report = $this->generateAnalyticsReport();
+
+            // New feature: retrieve children with the latest MEDIUM or HIGH result.
+            $atRiskResults = $this->resultDA->findLatestMediumOrHighResults();
+
         } catch (\Throwable $e) {
             Log::error('Analytics report failed', ['error' => $e->getMessage()]);
 
-            return view('ngo.statistics', ['report' => null, 'error' => self::LOAD_ERROR]);
+            return view('ngo.statistics', [
+                'report' => null,
+                'atRiskResults' => collect(),
+                'error' => self::LOAD_ERROR,
+            ]);
         }
 
-        return view('ngo.statistics', ['report' => $report, 'error' => null]);
+        return view('ngo.statistics', [
+            'report' => $report,
+            'atRiskResults' => $atRiskResults,
+            'error' => null,
+        ]);
     }
+
 
     /** Number of different children with at least one screening result. */
     public function getTotalChildrenScreened(Collection $results): int

@@ -3,6 +3,7 @@
 namespace App\DataAccess;
 
 use App\Models\Child;
+use App\Models\ChildNextOfKin;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -73,5 +74,13 @@ class ChildDA
     public function deleteChild(Child $child): bool
     {
         return (bool) $child->delete();
+    }
+
+    /** INSERT or UPDATE the child's BPPOKU next of kin (Maklumat Waris Terdekat). */
+    public function saveNextOfKin(Child $child, ChildNextOfKin $nextOfKin): bool
+    {
+        $nextOfKin->childID = $child->childID;
+
+        return $nextOfKin->save();
     }
 }

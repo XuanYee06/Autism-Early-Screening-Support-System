@@ -61,6 +61,13 @@ class CommunicationController extends Controller
         $child = $this->ownChildOrFail($request, $childID);
         $this->boardDA->findOrCreateForChild($child);
 
+        // Refill the default cards if they are missing (e.g. database migrated without --seed).
+        try {
+            $this->cardDA->ensureDefaultCards();
+        } catch (\Throwable $e) {
+            Log::error('Default picture cards could not be restored', ['error' => $e->getMessage()]);
+        }
+
         $categories = $this->categories();
         $selected = $request->query('category');
         $shown = in_array($selected, $categories, true) ? [$selected] : $categories;

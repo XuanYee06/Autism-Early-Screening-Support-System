@@ -19,12 +19,12 @@ return [
     // ---------------------------------------------------------------- P002
     // Age range for the M-CHAT-R, used by ScreeningController::isAgeEligible()
     // (Table 4.12 and Section 5.2.3 say 16 to 30 months; US003 says 18 to 24).
-    'mchat_min_months' => (int) env('AESSS_MCHAT_MIN_MONTHS', 16),
-    'mchat_max_months' => (int) env('AESSS_MCHAT_MAX_MONTHS', 30),
+    'mchat_min_months' => (int) env('AESSS_MCHAT_MIN_MONTHS', 18),
+    'mchat_max_months' => (int) env('AESSS_MCHAT_MAX_MONTHS', 24),
 
     // ---------------------------------------------------------------- P003
     // Categories of the AAC visual board, in the order of the tabs.
-    'card_categories' => ['Basic Needs', 'Feelings', 'Actions', 'People'],
+    'card_categories' => ['Basic Needs', 'Feelings', 'Actions', 'People', 'Food & Drinks', 'Places'],
 
     // Storage disk for uploaded picture cards. "public" for local testing;
     // set AESSS_CARD_DISK=s3 (and the AWS_* keys) for cloud storage.
