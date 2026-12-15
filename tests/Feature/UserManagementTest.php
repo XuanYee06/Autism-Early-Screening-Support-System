@@ -55,7 +55,7 @@ class UserManagementTest extends TestCase
             'DOB' => '2025-04-11',
             'gender' => 'Male',
             'relationship' => 'Mother',
-        ], $override);
+        ] + $this->bppokuFields(), $override);
     }
 
     // ------------------------------------------------------------ UC01
@@ -123,6 +123,30 @@ class UserManagementTest extends TestCase
 
         $this->post('/login', ['email' => 'staff@example.com', 'password' => 'Secret123'])
             ->assertRedirect(route('ngo.dashboard'));
+    }
+
+    /** Regression: the form sends NGO_STAFF, the database stores NGO_Staff. */
+    public function test_ngo_staff_can_log_in_with_the_ngo_staff_option_and_open_the_portal(): void
+    {
+        $this->makeUser(User::ROLE_NGO_STAFF, 'staff@example.com');
+
+        $response = $this->post('/login', ['email' => 'staff@example.com', 'password' => 'Secret123', 'role' => 'NGO_STAFF'])
+            ->assertRedirect(route('ngo.dashboard'))
+            ->assertSessionHasNoErrors();
+
+        $token = $response->getCookie(AuthController::TOKEN_COOKIE)->getValue();
+        $this->withCookie(AuthController::TOKEN_COOKIE, $token)->get('/ngo/dashboard')
+            ->assertOk()->assertSee('NGO Admin Portal')->assertSee('Manage questions');
+    }
+
+    /** Regression: migrate:fresh --seed stopped at the address migration, so no NGO account existed. */
+    public function test_seeder_creates_the_ngo_account_and_the_default_cards(): void
+    {
+        $this->seed(\Database\Seeders\DatabaseSeeder::class);
+
+        $this->post('/login', ['email' => 'ngo.staff@aesss.test', 'password' => 'ChangeMe123', 'role' => 'NGO_STAFF'])
+            ->assertRedirect(route('ngo.dashboard'));
+        $this->assertSame(count(config('aac_cards')), \App\Models\PictureCard::where('isCustom', false)->count());
     }
 
     public function test_protected_page_needs_a_token(): void

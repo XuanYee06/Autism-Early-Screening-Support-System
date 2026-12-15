@@ -74,29 +74,45 @@ class CommunicationSubsystemTest extends TestCase
             ->assertOk()->assertSee(CommunicationController::NO_LOGS);
     }
 
+    /** Regression: an unseeded database left the board empty. */
+    public function test_board_restores_missing_default_cards_including_new_categories(): void
+    {
+        PictureCard::query()->delete();
+        $parent = $this->createAccount();
+        $child = $this->createChildAged($parent, 22);
+
+        $this->actingAsAccount($parent)->get("/communication/{$child->childID}")
+            ->assertOk()->assertSee('Eat')->assertSee('Too loud')->assertSee('Food &amp; Drinks', false)->assertSee('Noodles')->assertSee('Places');
+        $this->assertSame(count(config('aac_cards')), PictureCard::where('isCustom', false)->count());
+
+        // Opening it again adds nothing more.
+        $this->actingAsAccount($parent)->get("/communication/{$child->childID}")->assertOk();
+        $this->assertSame(count(config('aac_cards')), PictureCard::where('isCustom', false)->count());
+    }
+
     public function test_parent_can_upload_a_custom_card_that_only_they_see(): void
     {
         $parent = $this->createAccount();
         $child = $this->createChildAged($parent, 22);
 
         $this->actingAsAccount($parent)->post("/communication/{$child->childID}/cards", [
-            'cardName' => 'Grandma',
+            'cardName' => 'Auntie Mei',
             'categoryName' => 'People',
-            'imageFile' => UploadedFile::fake()->image('grandma.png', 200, 200),
+            'imageFile' => UploadedFile::fake()->image('auntie.png', 200, 200),
             'speechText' => '',
         ])->assertRedirect(route('communication.board', ['childID' => $child->childID, 'category' => 'People']))
           ->assertSessionHas('success', 'Picture card uploaded.');
 
-        $card = PictureCard::where('cardName', 'Grandma')->first();
+        $card = PictureCard::where('cardName', 'Auntie Mei')->first();
         $this->assertTrue($card->isCustom);
-        $this->assertSame('Grandma', $card->speechText);     // empty text → card name
+        $this->assertSame('Auntie Mei', $card->speechText);     // empty text → card name
         Storage::disk('public')->assertExists('picture-cards/' . $parent->userID . '/' . basename($card->imageURL));
 
-        $this->actingAsAccount($parent)->get("/communication/{$child->childID}?category=People")->assertSee('Grandma')->assertSee('My card');
+        $this->actingAsAccount($parent)->get("/communication/{$child->childID}?category=People")->assertSee('Auntie Mei')->assertSee('My card');
 
         $other = $this->createAccount();
         $otherChild = $this->createChildAged($other, 22, 'Sofia');
-        $this->actingAsAccount($other)->get("/communication/{$otherChild->childID}?category=People")->assertDontSee('Grandma');
+        $this->actingAsAccount($other)->get("/communication/{$otherChild->childID}?category=People")->assertDontSee('Auntie Mei');
         $this->actingAsAccount($other)->postJson("/communication/{$otherChild->childID}/tap", ['cardID' => $card->cardID])->assertNotFound();
     }
 

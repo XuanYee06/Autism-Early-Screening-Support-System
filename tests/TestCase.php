@@ -83,4 +83,45 @@ abstract class TestCase extends BaseTestCase
 
         return $answers;
     }
+
+    /** The BPPOKU Bahagian A part of a valid child form post (a toddler, mother as next of kin). */
+    protected function bppokuFields(array $override = [], array $nextOfKin = []): array
+    {
+        return array_replace_recursive([
+            'militaryIcNo' => '',
+            'maritalStatus' => 'Not married',
+            'numberOfChildren' => 0,
+            'homePhone' => '07-5531234',
+            'officePhone' => '',
+            'mobilePhone' => '',
+            'email' => '',
+            'state' => 'Johor',
+            'educationLevel' => 'No schooling',
+            'educationLevelOther' => '',
+            'fieldOfStudy' => '',
+            'institutionName' => '',
+            'employmentSector' => 'Not applicable',
+            'employmentStatus' => 'Not working',
+            'otherIncomeSource' => '',
+            'seekingEmployment' => '0',
+            'nextOfKin' => array_merge([
+                'icNo' => '900215-01-5678',
+                'passportNo' => '',
+                'fullName' => 'Aisha binti Rahman',
+                'nationality' => 'Malaysia',
+                'relationship' => 'Mother',
+                'occupation' => 'Teacher',
+                'monthlyIncome' => 'RM3000-RM3999',
+                'permanentAddress' => 'No. 12, Jalan Melati 3',
+                'permanentPostcode' => '81300',
+                'permanentCity' => 'Skudai',
+                'permanentState' => 'Johor',
+                'homePhone' => '',
+                'officePhone' => '',
+                'mobilePhone' => '012-3456789',
+                'email' => 'aisha@example.com',
+                'mailingSameAsPermanent' => '1',
+            ], $nextOfKin),
+        ], $override);
+    }
 }
