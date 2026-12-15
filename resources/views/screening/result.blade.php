@@ -9,7 +9,7 @@
 
 <div class="card">
     <div style="display:flex;align-items:baseline;gap:12px">
-        <span class="score">{{ $test->totalScore }}</span><span class="sub" style="margin:0">out of 20</span>
+        <span class="score">{{ $test->totalScore }}</span><span class="sub" style="margin:0">out of {{ $test->getQuestionCount() ?: 20 }}</span>
         <span class="badge risk-{{ strtolower($result->riskLevel) }}">{{ $labels[$result->riskLevel] }}</span>
     </div>
 

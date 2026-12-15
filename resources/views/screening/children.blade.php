@@ -17,11 +17,15 @@
                 <td><b>{{ $child->Cname }}</b></td>
                 <td>
                     {{ $age }} months
-                    @if ($age < $minAge || $age > $maxAge)
-                        <div class="hint">Outside the {{ $minAge }} to {{ $maxAge }} month range</div>
+                    <div class="hint">{{ $child->screeningEligibilityText() }}</div>
+                </td>
+                <td style="text-align:right">
+                    @if ($child->isEligibleForScreening())
+                        <a class="btn sm" href="{{ route('screening.start', $child->childID) }}">Start test</a>
+                    @else
+                        <span class="btn sm sec" aria-disabled="true" style="opacity:.55;cursor:not-allowed">Not eligible</span>
                     @endif
                 </td>
-                <td style="text-align:right"><a class="btn sm" href="{{ route('screening.start', $child->childID) }}">Start test</a></td>
             </tr>
         @endforeach
         </tbody>

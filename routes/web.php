@@ -4,6 +4,7 @@ use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ChildProfileController;
 use App\Http\Controllers\CommunicationController;
+use App\Http\Controllers\MchatQuestionController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ScreeningController;
 use Illuminate\Support\Facades\Route;
@@ -81,4 +82,23 @@ Route::middleware('jwt:NGO_STAFF')->group(function () {
     Route::get('/ngo/dashboard', [AnalyticsController::class, 'showDashboard'])->name('ngo.dashboard');
     Route::get('/ngo/statistics', [AnalyticsController::class, 'viewStatistics'])->name('ngo.statistics');
     Route::get('/staff/profile', [ProfileController::class, 'showStaffProfile'])->name('staff.profile');
+
+    // ---- P004 UC09 Send Custom Notification
+    Route::get('/ngo/notifications/create', [NotificationController::class, 'showStaffNotificationForm'])
+        ->name('ngo.notifications.create');
+
+    Route::post('/ngo/notifications', [NotificationController::class, 'storeStaffNotification'])
+        ->name('ngo.notifications.store');
+
+    // ---- P002 M-CHAT-R questions, edited by NGO staff
+    Route::get('/ngo/questions', [MchatQuestionController::class, 'listQuestions'])->name('ngo.questions.index');
+    Route::get('/ngo/questions/create', [MchatQuestionController::class, 'showAddForm'])->name('ngo.questions.create');
+    Route::post('/ngo/questions', [MchatQuestionController::class, 'addQuestion'])->name('ngo.questions.store');
+    Route::put('/ngo/questions/scoring', [MchatQuestionController::class, 'updateScoring'])->name('ngo.questions.scoring');
+    Route::post('/ngo/questions/reset', [MchatQuestionController::class, 'resetToOfficial'])->name('ngo.questions.reset');
+    Route::get('/ngo/questions/{questionID}/edit', [MchatQuestionController::class, 'showEditForm'])->whereNumber('questionID')->name('ngo.questions.edit');
+    Route::put('/ngo/questions/{questionID}', [MchatQuestionController::class, 'editQuestion'])->whereNumber('questionID')->name('ngo.questions.update');
+    Route::patch('/ngo/questions/{questionID}/toggle', [MchatQuestionController::class, 'toggleQuestion'])->whereNumber('questionID')->name('ngo.questions.toggle');
+    Route::patch('/ngo/questions/{questionID}/move', [MchatQuestionController::class, 'moveQuestion'])->whereNumber('questionID')->name('ngo.questions.move');
+    Route::delete('/ngo/questions/{questionID}', [MchatQuestionController::class, 'deleteQuestion'])->whereNumber('questionID')->name('ngo.questions.destroy');
 });

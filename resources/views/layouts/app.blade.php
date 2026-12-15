@@ -82,6 +82,11 @@
         .fill.low{background:#1F7A4A}.fill.medium{background:#A86200}.fill.high{background:#B8322A}
         .banner{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#EEF3FB;border:1px solid #C9D8F0;border-radius:10px;padding:12px 16px;margin-bottom:12px}
         .disc{font-size:12.5px;color:#6B7785;margin-top:12px}
+        .alert.w{background:#FFF6E5;color:#7A4B00;border:1px solid #F3D9A4}
+        .qtable td{vertical-align:top}.qtable tr.off td{color:#9AA4AF}.qtable .acts{white-space:nowrap;text-align:right}
+        .qtable .acts form{display:inline}.iconbtn{background:#fff;border:1px solid #CBD3DD;border-radius:6px;min-width:30px;height:30px;cursor:pointer;font-size:13px;margin-left:4px}
+        .iconbtn:disabled{opacity:.35;cursor:default}.tag{display:inline-block;padding:1px 7px;border-radius:8px;font-size:11px;font-weight:bold;margin:4px 4px 0 0;background:#EEF1F4;color:#4A5563}
+        .tag.edit{background:#FFF1DB;color:#8A5300}.tag.new{background:#E8EEF8;color:var(--brand)}.tag.off{background:#F0F2F5;color:#8A94A0}
         @media (max-width:640px){.grid2{grid-template-columns:1fr}.nav a{margin-left:10px}.card{padding:22px 18px}table,thead,tbody,tr,td{display:block}th{display:none}td{border:none;padding:4px 0}tr{border-bottom:1px solid #EEF1F4;padding:10px 0}}
     </style>
 </head>
@@ -107,6 +112,8 @@
             @else
                 <a href="{{ route('ngo.dashboard') }}" class="{{ request()->routeIs('ngo.dashboard') ? 'on' : '' }}">{{ __('Dashboard') }}</a>
                 <a href="{{ route('ngo.statistics') }}" class="{{ request()->routeIs('ngo.statistics') ? 'on' : '' }}">{{ __('Analytics') }}</a>
+                <a href="{{ route('ngo.questions.index') }}" class="{{ request()->routeIs('ngo.questions.*') ? 'on' : '' }}">{{ __('M-CHAT-R Questions') }}</a>
+                <a href="{{ route('ngo.notifications.create') }}" class="{{ request()->routeIs('ngo.notifications.*') ? 'on' : '' }}">{{ __('Create Notification') }}</a>
                 <a href="{{ route('staff.profile') }}" class="{{ request()->routeIs('staff.profile') ? 'on' : '' }}">{{ __('View Profile') }}</a>
             @endif
             <form method="POST" action="{{ route('logout') }}">@csrf<button class="linkbtn" type="submit">{{ __('Log out') }}</button></form>

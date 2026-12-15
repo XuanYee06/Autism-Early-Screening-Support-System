@@ -12,10 +12,12 @@
     <div class="alert e" role="alert">{{ $errors->first('childIC') }}</div>
 @endif
 
+@include('children.partials.bppoku-styles')
+<form method="POST" action="{{ $editing ? route('children.update', $child->childID) : route('children.store') }}" novalidate>
 <div class="card">
-    <form method="POST" action="{{ $editing ? route('children.update', $child->childID) : route('children.store') }}" novalidate>
         @csrf
         @if ($editing) @method('PUT') @endif
+        <h2 class="bp-h">1. Personal details <span>(Maklumat Peribadi)</span></h2>
 
         <div class="grid2">
             <div>
@@ -52,6 +54,28 @@
                     <input id="DOB" name="DOB" type="date" value="{{ old('DOB') }}" max="{{ now()->toDateString() }}" required
                            class="{{ $errors->has('DOB') ? 'invalid' : '' }}">
                     @if ($errors->has('DOB'))<div class="err">{{ $errors->first('DOB') }}</div>@else<div class="hint">Must match the first 6 digits of the IC (YYMMDD).</div>@endif
+                    <div id="eligibilityHint" class="hint" aria-live="polite"></div>
+                    <script>
+                        // Live check while registering: M-CHAT-R screening is for {{ config('aesss.mchat_min_months') }}–{{ config('aesss.mchat_max_months') }} months.
+                        (function () {
+                            const MIN = {{ (int) config('aesss.mchat_min_months') }}, MAX = {{ (int) config('aesss.mchat_max_months') }};
+                            const dob = document.getElementById('DOB'), out = document.getElementById('eligibilityHint');
+                            function check() {
+                                if (!dob.value) { out.textContent = ''; return; }
+                                const b = new Date(dob.value), t = new Date();
+                                let m = (t.getFullYear() - b.getFullYear()) * 12 + (t.getMonth() - b.getMonth());
+                                if (t.getDate() < b.getDate()) m--;
+                                m = Math.max(0, m);
+                                const ok = m >= MIN && m <= MAX;
+                                out.style.color = ok ? '#1D6B3F' : '#9B2117';
+                                out.textContent = m + ' months – ' + (ok ? 'eligible for M-CHAT-R screening'
+                                    : (m < MIN ? 'not eligible yet (screening starts at ' + MIN + ' months)'
+                                               : 'not eligible (screening is only up to ' + MAX + ' months)'));
+                            }
+                            dob.addEventListener('input', check);
+                            check();
+                        })();
+                    </script>
                 @endif
             </div>
         </div>
@@ -81,10 +105,12 @@
         </select>
         @error('relationship')<div class="err">{{ $message }}</div>@enderror
 
+        {{-- BPPOKU (Pindaan 2019) Bahagian A: the rest of Maklumat Peribadi, then Pendidikan, Pekerjaan and Waris Terdekat --}}
+        @include('children.partials.bppoku-form')
+
         <div style="display:flex;gap:12px;margin-top:22px">
             <a class="btn sec" href="{{ route('children.index') }}">Cancel</a>
             <button class="btn" type="submit">{{ $editing ? 'Save changes' : 'Save profile' }}</button>
         </div>
-    </form>
-</div>
+</form>
 @endsection

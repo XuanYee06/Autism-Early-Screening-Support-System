@@ -32,6 +32,11 @@
     <button type="button" id="testSound" class="btn sm sec">{{ __('Test sound') }}</button>
 </div>
 
+@if (collect($groups)->every(fn ($cards) => $cards->isEmpty()))
+    <div class="alert e" role="status">{{ __('No picture cards to show yet.') }}
+        <a href="{{ route('communication.upload', $child->childID) }}">{{ __('Add picture card') }}</a></div>
+@endif
+
 @foreach ($groups as $category => $cards)
     @if ($cards->isNotEmpty())
         <h2 class="cat">{{ __($category) }}</h2>
