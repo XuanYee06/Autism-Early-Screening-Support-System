@@ -23,8 +23,10 @@
         @php($missing = in_array($n, $unanswered, true))
         <fieldset class="q {{ $missing ? 'missing' : '' }}" id="q{{ $n }}">
             <legend><span class="qn">{{ $n }}.</span> {{ $question->textFor(app()->getLocale()) }}</legend>
-            <label class="opt"><input type="radio" name="answers[{{ $id }}]" value="Yes" {{ ($answers[$id] ?? null) === 'Yes' ? 'checked' : '' }}> Yes</label>
-            <label class="opt"><input type="radio" name="answers[{{ $id }}]" value="No" {{ ($answers[$id] ?? null) === 'No' ? 'checked' : '' }}> No</label>
+            <div class="opts">
+                <label class="opt"><input type="radio" name="answers[{{ $id }}]" value="Yes" {{ ($answers[$id] ?? null) === 'Yes' ? 'checked' : '' }}> Yes</label>
+                <label class="opt"><input type="radio" name="answers[{{ $id }}]" value="No" {{ ($answers[$id] ?? null) === 'No' ? 'checked' : '' }}> No</label>
+            </div>
             @if ($missing)
                 <div class="err">Please answer this question.</div>
             @endif

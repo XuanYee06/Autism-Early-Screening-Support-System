@@ -30,6 +30,14 @@ class ScreeningResult extends Model
         'followUpCount' => 'integer',
     ];
 
+    /** A new Medium/High result is announced in the NGO notification inbox (StaffAlerts). */
+    protected static function booted(): void
+    {
+        static::created(function (ScreeningResult $result) {
+            app(\App\Support\StaffAlerts::class)->newResult($result);
+        });
+    }
+
     public function test(): BelongsTo
     {
         return $this->belongsTo(ScreeningTest::class, 'testID', 'testID');

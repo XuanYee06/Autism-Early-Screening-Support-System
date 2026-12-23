@@ -82,7 +82,12 @@ class AuthController extends Controller
         $user->setPassword($details['password']);
         $this->userDA->insertUser($user);
 
-        return redirect()->route('login')->with('success', 'Account created. Please log in.');
+        // Email verification after registration.
+        return app(EmailVerificationController::class)->sendAndRespond(
+            $user,
+            redirect()->route('login'),
+            __('Account created.')
+        );
     }
 
     /** Returns the validation errors; an empty bag means the details are valid. */
@@ -146,6 +151,15 @@ class AuthController extends Controller
                 ->withInput($request->only('email', 'role'));
         }
 
+        // Optional (AESSS_REQUIRE_VERIFIED_EMAIL=true): parents must verify their email first.
+        if (config('aesss.require_verified_email') && $user->hasRole(User::ROLE_PARENT) && ! $user->isEmailVerified()) {
+            return app(EmailVerificationController::class)->sendAndRespond(
+                $user,
+                back()->withInput($request->only('email', 'role'))
+                    ->withErrors(['email' => __('Please verify your email address before logging in.')])
+            );
+        }
+
         return $this->redirectToDashboard($user);
     }
 
@@ -203,8 +217,12 @@ class AuthController extends Controller
                 'email' => strtolower($googleUser->getEmail()),
                 'role' => User::ROLE_PARENT,
                 'accRegistrationDetails' => now(),
+                'emailVerifiedAt' => now(),      // Google has already verified the address
             ]);
             $this->userDA->insertUser($user);   // no local password
+        } elseif (! $user->isEmailVerified()) {
+            $user->markEmailAsVerified();         // signing in with Google proves the address
+            $user->save();
         }
 
         return $this->redirectToDashboard($user);

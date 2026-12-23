@@ -31,6 +31,7 @@ class User extends Authenticatable
         'SFName',      // NGO staff first name
         'SLName',      // NGO staff last name
         'staffNo',     // NGO staff number, e.g. S001
+        'parentNo',    // parent number, e.g. P2026-0003
         'email',
         'phoneNo',
         'street',
@@ -38,6 +39,8 @@ class User extends Authenticatable
         'postcode',
         'role',
         'accRegistrationDetails',
+        'emailVerifiedAt',
+        'notificationPrefs',
     ];
 
     /** Never send the hash to a view or JSON response. */
@@ -45,7 +48,87 @@ class User extends Authenticatable
 
     protected $casts = [
         'accRegistrationDetails' => 'datetime',
+        'emailVerifiedAt' => 'datetime',
     ];
+
+    // ------------------------------------------------ email verification and notification preferences
+
+    /** Default notification preferences (see notificationPreferences()). */
+    public const DEFAULT_NOTIFICATION_PREFS = [
+        'email' => true,                 // master switch for email notifications
+        'emailUrgentOnly' => false,      // only email URGENT notifications
+        'categories' => [                // email per category
+            'SCREENING' => true,
+            'FOLLOW_UP' => true,
+            'ANNOUNCEMENT' => true,
+            'CHILD_ALERT' => true,
+        ],
+        'showInfo' => true,              // show low-priority (INFO) notifications in the main list
+    ];
+
+    public function isEmailVerified(): bool
+    {
+        return $this->emailVerifiedAt !== null;
+    }
+
+    public function markEmailAsVerified(): void
+    {
+        $this->emailVerifiedAt = now();
+    }
+
+    /** The parent's saved preferences merged over the defaults. */
+    public function notificationPreferences(): array
+    {
+        $saved = json_decode((string) $this->notificationPrefs, true);
+        $saved = is_array($saved) ? $saved : [];
+        $prefs = array_replace(self::DEFAULT_NOTIFICATION_PREFS, array_intersect_key($saved, self::DEFAULT_NOTIFICATION_PREFS));
+        $prefs['categories'] = array_replace(self::DEFAULT_NOTIFICATION_PREFS['categories'], (array) ($saved['categories'] ?? []));
+
+        return $prefs;
+    }
+
+    public function setNotificationPreferences(array $prefs): void
+    {
+        $this->notificationPrefs = json_encode($prefs);
+    }
+
+    /** True if a notification of this category and urgency should also be emailed. */
+    public function wantsEmailFor(string $category, string $urgency): bool
+    {
+        $prefs = $this->notificationPreferences();
+        if (! $prefs['email']) {
+            return false;
+        }
+        if ($prefs['emailUrgentOnly'] && $urgency !== Notification::URGENT) {
+            return false;
+        }
+
+        return (bool) ($prefs['categories'][$category] ?? true);
+    }
+
+    /** Every new parent gets a parent number: P + year of registration + running number (P2026-0003). */
+    protected static function booted(): void
+    {
+        static::created(function (User $user) {
+            if ($user->hasRole(self::ROLE_PARENT) && empty($user->parentNo)) {
+                $user->parentNo = self::makeParentNo($user);
+                $user->saveQuietly();
+            }
+        });
+    }
+
+    public static function makeParentNo(User $user): string
+    {
+        $year = ($user->accRegistrationDetails ?? now())->format('Y');
+
+        return sprintf('P%s-%04d', $year, $user->userID);
+    }
+
+    /** The parent number to show (also for parents created before the column existed). */
+    public function getParentCodeAttribute(): string
+    {
+        return $this->parentNo ?: self::makeParentNo($this);
+    }
 
     /** User 1 — 0..* Child (registers) */
     public function children(): HasMany
@@ -91,6 +174,7 @@ class User extends Authenticatable
             'SFName' => $this->SFName,
             'SLName' => $this->SLName,
             'staffNo' => $this->staffNo,
+            'parentNo' => $this->parentNo,
             'email' => $this->email,
             'phoneNo' => $this->phoneNo,
             'street' => $this->street,

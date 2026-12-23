@@ -44,4 +44,45 @@ class NotificationDA
     {
         return Notification::where('parentID', $parentID)->where('isRead', false)->count();
     }
+
+    /** Notifications this parent deleted, most recently deleted first (they can be restored). */
+    public function findDeletedByParentID(int $parentID): Collection
+    {
+        return Notification::onlyTrashed()
+            ->where('parentID', $parentID)
+            ->orderByDesc('deletedAt')
+            ->get();
+    }
+
+    public function findDeletedById(int $notificationID): ?Notification
+    {
+        return Notification::onlyTrashed()->find($notificationID);
+    }
+
+    public function restoreNotification(Notification $notification): bool
+    {
+        return (bool) $notification->restore();
+    }
+
+    /** Sets isRead = true on all of this parent's unread notifications. Returns how many were updated. */
+    public function markAllAsRead(int $parentID): int
+    {
+        return Notification::where('parentID', $parentID)->where('isRead', false)->update(['isRead' => true]);
+    }
+
+    /**
+     * Applies read / delete / restore to the given notifications of this parent only
+     * (IDs of other parents are ignored). Returns how many were changed.
+     */
+    public function bulkUpdate(int $parentID, array $ids, string $action): int
+    {
+        $ids = array_map('intval', $ids);
+
+        return match ($action) {
+            'read' => Notification::where('parentID', $parentID)->whereIn('notificationID', $ids)->where('isRead', false)->update(['isRead' => true]),
+            'delete' => Notification::where('parentID', $parentID)->whereIn('notificationID', $ids)->delete(),
+            'restore' => Notification::onlyTrashed()->where('parentID', $parentID)->whereIn('notificationID', $ids)->restore(),
+            default => 0,
+        };
+    }
 }

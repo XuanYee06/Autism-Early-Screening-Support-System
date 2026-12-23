@@ -22,7 +22,13 @@
         <div class="alert ok" role="status">A follow-up reminder has been created for you.</div>
     @endif
 
-    <a class="btn" style="margin-top:14px" href="{{ route('screening.index') }}">Back to screening</a>
+    <div class="actions" style="margin-top:14px">
+        <a class="btn" href="{{ route('screening.index') }}">Back to screening</a>
+        <a class="btn ghost" href="{{ route('reports.show', $test->testID) }}">{{ __('View full report') }}</a>
+        <a class="btn sec" href="{{ route('reports.download', $test->testID) }}">{{ __('Download PDF') }}</a>
+    </div>
     <p class="disc">M-CHAT-R results are early screening information only and are not a medical diagnosis.</p>
 </div>
+
+@include('reports.partials.explanation', ['test' => $test, 'risk' => $result->riskLevel, 'child' => $child])
 @endsection

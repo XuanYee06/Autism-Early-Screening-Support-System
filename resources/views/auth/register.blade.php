@@ -1,5 +1,6 @@
 {{-- View Layer: RegisterPage (UC01) --}}
 @extends('layouts.app')
+@section('split', '1')
 @section('title', 'Create account')
 @section('main_class', 'narrow')
 

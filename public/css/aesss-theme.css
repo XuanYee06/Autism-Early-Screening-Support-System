@@ -1,0 +1,66 @@
+/* AESSS: bordered buttons + auth split layout (original look kept) */
+/* bordered controls: every button-like link gets a visible border */
+.btn.ghost,a.btn.ghost,button.btn.ghost{background:#fff!important;color:#1E4799!important;border:1.5px solid #1E4799!important}
+.btn.ghost:hover{background:#EEF3FC!important}
+.btn.sec,a.btn.sec{border:1.5px solid #8FA0C4!important}
+.card .row a.small,a.small[href]{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border:1.5px solid #1E4799;border-radius:10px;background:#fff;color:#1E4799!important;font-weight:600;font-size:12.5px;text-decoration:none!important}
+.card .row a.small:hover{background:#EEF3FC;text-decoration:none!important}
+td:has(> form) > a,td[style*="nowrap"] > a:not(.btn),a.linkbtn,.linkbtn{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border:1.5px solid #1E4799;border-radius:10px;background:#fff;color:#1E4799!important;font-weight:600;font-size:13px;text-decoration:none!important;cursor:pointer}
+td:has(> form) > a:hover,td[style*="nowrap"] > a:not(.btn):hover,.linkbtn:hover{background:#EEF3FC;text-decoration:none!important}
+.linkbtn.danger,button.linkbtn.danger{border-color:#C62828;color:#C62828!important;background:#fff}
+.linkbtn.danger:hover{background:#FDECEC}
+.linkbtn.danger::before{content:"";width:14px;height:14px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C62828' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5'/%3E%3C/svg%3E")}
+td:has(> form) form{margin-left:8px!important}
+.btn.danger{background:#C62828!important;border:1.5px solid #C62828!important}
+
+/* ===== Login / Register / Forgot / Reset: split layout ===== */
+body.auth-split{background:linear-gradient(145deg,#030A1E,#071A42 60%,#0B2A6A) fixed;display:grid;grid-template-columns:1.1fr 1fr;grid-template-rows:auto 1fr auto;min-height:100vh;color:#fff}
+body.auth-split:before{display:none!important}
+.split-art{grid-row:1/4;grid-column:1;display:flex;flex-direction:column;justify-content:center;gap:22px;padding:90px 24px 34px 56px;color:#fff}
+.split-art .brandrow{position:fixed;left:28px;top:20px;display:flex;align-items:center;gap:12px;z-index:5}
+.split-art .lg{width:42px;height:42px;border-radius:12px;background:#fff;color:#061633;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center}
+.split-art .brandrow b{font-size:18px;letter-spacing:1px}
+.split-art .brandrow small{display:block;color:#B6C4E3;font-size:12px}
+.split-art img{width:100%;max-width:540px;height:auto;border:1px solid rgba(255,255,255,.18);border-radius:28px;box-shadow:0 20px 50px rgba(0,6,24,.5)}
+.split-art blockquote{margin:0;font-size:21px;line-height:1.35;font-weight:700;max-width:500px}
+.split-art blockquote span{display:block;margin-top:10px;font-size:13.5px;font-weight:500;color:#B6C4E3}
+.split-art .dots{display:flex;gap:6px;margin-top:10px}
+.split-art .dots i{width:22px;height:4px;border-radius:2px;background:rgba(255,255,255,.3)}
+.split-art .dots i:first-child{background:#fff}
+body.auth-split .top{grid-column:2;grid-row:1;background:transparent!important;border:none!important;box-shadow:none!important;padding:18px 40px!important;display:flex;justify-content:flex-end}
+body.auth-split .top .brand,body.auth-split .top .logo{display:none!important}
+body.auth-split .top select{background:#0A1A3C!important;color:#fff!important;border:1px solid rgba(255,255,255,.4)!important}
+body.auth-split main{grid-column:2;grid-row:2;display:flex;align-items:center;justify-content:center;padding:10px 40px 30px 20px!important;max-width:none!important;margin:0!important}
+body.auth-split main>*{width:100%;max-width:420px}
+body.auth-split .card{background:#fff!important;border:1px solid #fff!important;border-radius:20px!important;box-shadow:0 30px 70px rgba(0,6,24,.6)!important;padding:34px!important;color:#061633}
+body.auth-split .card h1{font-size:28px!important;color:#061633!important}
+body.auth-split .card label,body.auth-split .card b{color:#061633}
+body.auth-split .card p,body.auth-split .card .sub,body.auth-split .card .or{color:#52627F!important}
+body.auth-split .card input{background:#fff!important;color:#061633!important;border:1px solid #9FB1D6!important}
+body.auth-split .card .seg label{background:#fff!important;color:#061633!important;border:1px solid #9FB1D6!important}
+body.auth-split .card .seg label.on{background:#0E2C6E!important;color:#fff!important;border-color:#0E2C6E!important}
+body.auth-split .card .btn{background:#0E2C6E!important;border:1px solid #0E2C6E!important;color:#fff!important;border-radius:10px!important}
+body.auth-split .card .btn.sec{background:#fff!important;color:#061633!important;border:1px solid #061633!important}
+body.auth-split .card a:not(.btn){color:#1E4FB5}
+body.auth-split .card .or:before,body.auth-split .card .or:after{background:#C9D4EA!important}
+body.auth-split .foot,body.auth-split main+*{grid-column:2;color:#9FB3DC}
+/* password Show/Hide button */
+.pwbox{position:relative}.pwbox input{width:100%}
+.pwtoggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);padding:4px 10px;border:1px solid #C9D4EA;border-radius:8px;background:#EEF2FA;color:#061633;font-size:12px;font-weight:700;cursor:pointer}
+@media (max-width:900px){
+  body.auth-split{display:block}
+  .split-art{display:none}
+  body.auth-split .top{padding:14px 16px!important}
+  body.auth-split main{padding:10px 16px 30px!important}
+  body.auth-split main>*{margin:0 auto}
+}
+
+/* ===== Screening form: Yes / No as big rounded-square buttons ===== */
+fieldset.q .opts{display:flex;gap:10px;flex-wrap:wrap;clear:left;margin-top:6px}
+fieldset.q .opt{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:104px;height:48px;margin:0!important;padding:0 18px;border:2px solid #1E4799;border-radius:14px;background:#fff;color:#1E4799;font-weight:700;font-size:15.5px;cursor:pointer;clear:none;transition:background .12s,color .12s,transform .06s}
+fieldset.q .opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+fieldset.q .opt:hover{background:#EEF3FC}
+fieldset.q .opt:active{transform:scale(.97)}
+fieldset.q .opt:has(input:checked){background:#1E4799;color:#fff;box-shadow:0 2px 6px rgba(30,71,153,.3)}
+fieldset.q .opt:has(input:focus-visible){outline:3px solid #93B4E8;outline-offset:2px}
+fieldset.q.missing{background:#FFF6F5;border-radius:12px;box-shadow:inset 4px 0 0 #C62828;padding-left:12px}

@@ -38,7 +38,18 @@ class ChildProfileController extends Controller
     /** Parent Portal landing page after login (UC01 postcondition). */
     public function showDashboard(Request $request): View
     {
-        return view('parent.dashboard', ['children' => $this->getChildren($this->parentID($request))]);
+        return view('parent.dashboard', [
+            'children' => $this->getChildren($this->parentID($request)),
+            // Latest screenings for the "Recent reports" card.
+            'recentTests' => \App\Models\ScreeningTest::with(['child', 'result'])->where('parentID', $this->parentID($request))
+                ->orderByDesc('dateTaken')->orderByDesc('testID')->limit(5)->get(),
+            // One panel per child: latest result, previous result, eligibility and therapist.
+            'overview' => \App\Models\Child::with([
+                'screeningTests' => fn ($q) => $q->orderByDesc('dateTaken')->orderByDesc('testID'),
+                'screeningTests.result',
+                'currentAssignment.therapist',
+            ])->where('parentID', $this->parentID($request))->orderBy('CFName')->get(),
+        ]);
     }
 
     /** ChildProfilePage: list of the parent's children. */

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
@@ -18,6 +19,9 @@ class Child extends Model
     protected $table = 'children';
     protected $primaryKey = 'childID';
     public $timestamps = false;
+
+    /** Child Mode PIN hash and link token are never sent out with the model. */
+    protected $hidden = ['kidPin'];
 
     protected $fillable = [
         'parentID',
@@ -67,6 +71,26 @@ class Child extends Model
     }
 
     /** BPPOKU Bahagian A – Maklumat Waris Terdekat. */
+    // ------------------------------------------------ NGO: screenings and therapist
+
+    /** All M-CHAT-R tests of this child. */
+    public function screeningTests(): HasMany
+    {
+        return $this->hasMany(ScreeningTest::class, 'childID', 'childID');
+    }
+
+    /** All screening results of this child. */
+    public function screeningResults(): HasMany
+    {
+        return $this->hasMany(ScreeningResult::class, 'childID', 'childID');
+    }
+
+    /** The open therapist assignment, if any. */
+    public function currentAssignment(): HasOne
+    {
+        return $this->hasOne(TherapistAssignment::class, 'childID', 'childID')->whereNull('endedAt')->latestOfMany('assignmentID');
+    }
+
     public function nextOfKin(): HasOne
     {
         return $this->hasOne(ChildNextOfKin::class, 'childID', 'childID');

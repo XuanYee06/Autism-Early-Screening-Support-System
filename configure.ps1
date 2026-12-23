@@ -20,7 +20,8 @@ function Set-EnvValue([string]$text, [string]$key, [string]$value) {
     return $text.TrimEnd() + "`r`n" + ("$key=$value") + "`r`n"
 }
 
-$text = Get-Content ".env" -Raw
+# Read as UTF-8: Windows PowerShell 5 Get-Content reads a BOM-less file as ANSI and garbles dashes in the comments.
+$text = [IO.File]::ReadAllText((Join-Path $PSScriptRoot ".env"), [Text.Encoding]::UTF8)
 $changed = $false
 
 Write-Host "`n=== 1. EMAIL (password reset links) ===" -ForegroundColor Cyan

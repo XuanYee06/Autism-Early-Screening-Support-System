@@ -144,6 +144,38 @@ class ScreeningTest extends Model
      * editable hold a plain list of 20 "Yes"/"No" values; those are read with
      * the official items and at-risk answers.
      */
+    /**
+     * Every question of this test with the parent's answer, for the reports:
+     * [number, question, answer, atRiskAnswer, isAtRisk]. Older tests that
+     * stored only the answers take the question text from config/mchat.php.
+     */
+    public function answerRows(): array
+    {
+        $rows = [];
+        foreach (array_values($this->questionAnswers ?? []) as $i => $item) {
+            if (is_array($item)) {
+                $number = (int) ($item['number'] ?? $i + 1);
+                $question = (string) ($item['question'] ?? config('mchat.questions.' . $number, 'Question ' . $number));
+                $answer = $item['answer'] ?? null;
+                $atRisk = $item['atRiskAnswer'] ?? 'No';
+            } else {
+                $number = $i + 1;
+                $question = (string) config('mchat.questions.' . $number, 'Question ' . $number);
+                $answer = $item;
+                $atRisk = in_array($number, (array) config('mchat.reverse_items', [2, 5, 12]), true) ? 'Yes' : 'No';
+            }
+            $rows[] = [
+                'number' => $number,
+                'question' => $question,
+                'answer' => $answer,
+                'atRiskAnswer' => $atRisk,
+                'isAtRisk' => $answer !== null && $answer === $atRisk,
+            ];
+        }
+
+        return $rows;
+    }
+
     private function entries(): array
     {
         $reverse = (array) config('mchat.reverse_items', [2, 5, 12]);
@@ -171,6 +203,12 @@ class ScreeningTest extends Model
     private static function currentQuestions(): iterable
     {
         return app(MchatQuestionDA::class)->getActiveQuestions();
+    }
+
+    /** [lowMax, mediumMax] used for new results (for charts and explanations). */
+    public static function cutOffs(): array
+    {
+        return self::currentCutOffs();
     }
 
     /** [lowMax, mediumMax] from mchat_settings, or the official 2 and 7 if they cannot be read. */

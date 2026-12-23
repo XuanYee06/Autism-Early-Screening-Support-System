@@ -31,10 +31,21 @@ return [
     'card_disk' => env('AESSS_CARD_DISK', 'public'),
     'card_max_kb' => 2048,
 
+    // Child Mode: cards that send the parent a notification when the child taps them,
+    // and the shortest time (minutes) between two alerts for the same child.
+    'kid_urgent_cards' => ['Help', 'Hurt'],
+    'kid_alert_minutes' => (int) env('AESSS_KID_ALERT_MINUTES', 10),
+
     // ---------------------------------------------------------------- P004
     // A Medium/High result gets one reminder at once (UC08). The scheduler
     // (php artisan aesss:follow-up-reminders) sends another one every
     // `follow_up_days` days, up to `max_follow_ups` reminders in total.
     'follow_up_days' => (int) env('AESSS_FOLLOW_UP_DAYS', 14),
     'max_follow_ups' => (int) env('AESSS_MAX_FOLLOW_UPS', 3),
+
+    // Email verification after registration. The link is valid for `verify_hours` hours.
+    // With require_verified_email=true, parents must verify before they can log in;
+    // otherwise they can log in and see a reminder until they verify.
+    'verify_hours' => (int) env('AESSS_VERIFY_HOURS', 48),
+    'require_verified_email' => (bool) env('AESSS_REQUIRE_VERIFIED_EMAIL', false),
 ];
