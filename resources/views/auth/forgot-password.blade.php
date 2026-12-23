@@ -1,5 +1,6 @@
 {{-- View Layer: PasswordResetPage, step 1 (UC01 A2) --}}
 @extends('layouts.app')
+@section('split', '1')
 @section('title', 'Forgot password')
 @section('main_class', 'narrow')
 

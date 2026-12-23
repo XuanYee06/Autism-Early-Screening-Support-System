@@ -70,18 +70,39 @@ class CommunicationController extends Controller
 
         $categories = $this->categories();
         $selected = $request->query('category');
-        $shown = in_array($selected, $categories, true) ? [$selected] : $categories;
+        $favouritesTab = $selected === 'favourites';
+        $shown = in_array($selected, $categories, true) ? [$selected] : ($favouritesTab ? [] : $categories);
+
+        // Personalised board: this child's favourites, hidden cards and child-only custom cards.
+        $cards = $this->cardDA->boardCards($child);
 
         $groups = [];
         foreach ($shown as $category) {
-            $groups[$category] = $this->selectCategory($category, $child->parentID);
+            $groups[$category] = $cards->where('categoryName', $category)->values();
+        }
+
+        // Frequently used: most tapped cards in the last 30 days (still on the board and not hidden).
+        $frequent = collect();
+        try {
+            foreach ($this->logDA->frequentCardIDs($child->childID) as $cardID => $taps) {
+                $card = $cards->firstWhere('cardID', $cardID);
+                if ($card !== null && ! $card->isHidden) {
+                    $card->setAttribute('taps', $taps);
+                    $frequent->push($card);
+                }
+            }
+        } catch (\Throwable $e) {
+            Log::error('Frequently used cards could not be loaded', ['error' => $e->getMessage()]);
         }
 
         return view('communication.board', [
             'child' => $child,
             'categories' => $categories,
-            'selected' => in_array($selected, $categories, true) ? $selected : null,
+            'selected' => in_array($selected, $categories, true) || $favouritesTab ? $selected : null,
             'groups' => $groups,
+            'favourites' => $cards->where('isFavourite', true)->where('isHidden', false)->values(),
+            'frequent' => $frequent,
+            'hiddenCount' => $cards->where('isHidden', true)->count(),
         ]);
     }
 
@@ -98,7 +119,7 @@ class CommunicationController extends Controller
         $parentID = $this->parentID($request);
 
         $card = $this->cardDA->findById((int) $request->input('cardID'));
-        if ($card === null || ! $card->isVisibleTo($parentID)) {
+        if ($card === null || ! $card->isVisibleTo($parentID) || ! $card->isVisibleOnBoard($child)) {
             return response()->json(['logged' => false, 'message' => 'Card not found'], 404);
         }
 
@@ -139,6 +160,7 @@ class CommunicationController extends Controller
             'categoryName' => ['required', 'in:' . implode(',', $this->categories())],
             'imageFile' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:' . $maxKb],
             'speechText' => ['nullable', 'string', 'max:255'],
+            'scope' => ['nullable', 'in:all,child'],
         ], [
             'imageFile.required' => 'Please choose a picture.',
             'imageFile.mimes' => 'The picture must be a JPG, PNG or WebP file.',
@@ -171,6 +193,8 @@ class CommunicationController extends Controller
                 'audioPrompt' => 'web-speech',          // spoken in the browser from speechText
                 'speechText' => $speechText,
                 'isCustom' => true,
+                // "Only on this child's board" or on all of the parent's children's boards.
+                'childID' => $request->input('scope') === 'child' ? $childID : null,
             ]);
         } catch (\Throwable $e) {
             Log::error('Picture card upload failed', ['error' => $e->getMessage()]);
@@ -212,7 +236,135 @@ class CommunicationController extends Controller
         ]);
     }
 
+    // -------------------------------------------------------------- personalise the board
+
+    /** Star / unstar a card on this child's board (AJAX or form). */
+    public function toggleFavourite(Request $request, int $childID, int $cardID): JsonResponse|RedirectResponse
+    {
+        [$child, $card] = $this->boardCard($request, $childID, $cardID);
+        $current = (bool) $this->cardDA->settingFor($child, $card)?->isFavourite;
+        $value = $this->cardDA->setFavourite($child, $card, $request->has('value') ? $request->boolean('value') : ! $current);
+
+        return $request->expectsJson()
+            ? response()->json(['cardID' => $card->cardID, 'isFavourite' => $value])
+            : back()->with('success', $value ? __('Added to favourites.') : __('Removed from favourites.'));
+    }
+
+    /** Hide / show a card on this child's board (AJAX or form). */
+    public function toggleHidden(Request $request, int $childID, int $cardID): JsonResponse|RedirectResponse
+    {
+        [$child, $card] = $this->boardCard($request, $childID, $cardID);
+        $current = (bool) $this->cardDA->settingFor($child, $card)?->isHidden;
+        $value = $this->cardDA->setHidden($child, $card, $request->has('value') ? $request->boolean('value') : ! $current);
+
+        return $request->expectsJson()
+            ? response()->json(['cardID' => $card->cardID, 'isHidden' => $value])
+            : back()->with('success', $value ? __('Card hidden from this board.') : __('Card shown on this board.'));
+    }
+
+    /** "My picture cards": the parent's custom cards with edit and remove. */
+    public function manageCards(Request $request, int $childID): View
+    {
+        $child = $this->ownChildOrFail($request, $childID);
+
+        return view('communication.cards', [
+            'child' => $child,
+            'cards' => $this->cardDA->customCardsOf($this->parentID($request)),
+            'children' => $this->childDA->findByParent($this->parentID($request))->keyBy('childID'),
+        ]);
+    }
+
+    public function showEditCard(Request $request, int $childID, int $cardID): View
+    {
+        $child = $this->ownChildOrFail($request, $childID);
+        $card = $this->ownCardOrFail($request, $cardID);
+
+        return view('communication.upload', [
+            'child' => $child,
+            'categories' => $this->categories(),
+            'card' => $card,
+        ]);
+    }
+
+    public function updateCard(Request $request, int $childID, int $cardID): RedirectResponse
+    {
+        $this->ownChildOrFail($request, $childID);
+        $card = $this->ownCardOrFail($request, $cardID);
+        $parentID = $this->parentID($request);
+        $maxKb = (int) config('aesss.card_max_kb', 2048);
+
+        $validator = Validator::make($request->all(), [
+            'cardName' => ['required', 'string', 'max:100'],
+            'categoryName' => ['required', 'in:' . implode(',', $this->categories())],
+            'imageFile' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:' . $maxKb],
+            'speechText' => ['nullable', 'string', 'max:255'],
+            'scope' => ['nullable', 'in:all,child'],
+        ], [
+            'imageFile.mimes' => 'The picture must be a JPG, PNG or WebP file.',
+            'imageFile.max' => 'The picture must not be larger than ' . ($maxKb / 1024) . ' MB.',
+            'categoryName.in' => 'Please select a category.',
+        ], ['cardName' => 'card name', 'categoryName' => 'category name']);
+
+        if ($validator->fails()) {
+            return back()->withErrors($validator)->withInput();
+        }
+
+        $cardName = trim($request->input('cardName'));
+        $details = [
+            'cardName' => $cardName,
+            'categoryName' => $request->input('categoryName'),
+            'speechText' => trim((string) $request->input('speechText')) ?: $cardName,
+            'childID' => $request->input('scope') === 'child' ? ($card->childID ?? $childID) : null,
+        ];
+
+        try {
+            if ($request->hasFile('imageFile')) {
+                $disk = config('aesss.card_disk', 'public');
+                $path = $request->file('imageFile')->store('picture-cards/' . $parentID, $disk);
+                if ($path === false) {
+                    throw new \RuntimeException('Storage returned false');
+                }
+                $details['imageURL'] = Storage::disk($disk)->url($path);
+            }
+            $this->cardDA->updateCard($card, $details);
+        } catch (\Throwable $e) {
+            Log::error('Picture card update failed', ['error' => $e->getMessage()]);
+
+            return back()->withErrors(['upload' => 'The picture card could not be saved. Please try again.'])->withInput();
+        }
+
+        return redirect()->route('communication.cards', $childID)->with('success', __('Picture card updated.'));
+    }
+
+    public function removeCard(Request $request, int $childID, int $cardID): RedirectResponse
+    {
+        $this->ownChildOrFail($request, $childID);
+        $card = $this->ownCardOrFail($request, $cardID);
+        $this->cardDA->removeCard($card);
+
+        return redirect()->route('communication.cards', $childID)->with('success', __('":name" was removed from your boards. Past history still shows it.', ['name' => $card->cardName]));
+    }
+
     // -------------------------------------------------------------- helpers
+
+    /** The child and a card that can be shown on the child's board. */
+    private function boardCard(Request $request, int $childID, int $cardID): array
+    {
+        $child = $this->ownChildOrFail($request, $childID);
+        $card = $this->cardDA->findById($cardID);
+        abort_if($card === null || ! $card->isVisibleOnBoard($child), 404, 'Card not found');
+
+        return [$child, $card];
+    }
+
+    /** A custom card of this parent (default cards cannot be edited or removed). */
+    private function ownCardOrFail(Request $request, int $cardID): \App\Models\PictureCard
+    {
+        $card = $this->cardDA->findById($cardID);
+        abort_if($card === null || ! $card->isOwnedBy($this->parentID($request)), 404, 'Card not found');
+
+        return $card;
+    }
 
     private function categories(): array
     {

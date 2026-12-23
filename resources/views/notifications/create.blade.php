@@ -40,7 +40,7 @@
             @foreach ($parents as $parent)
                 <option value="{{ $parent->userID }}"
                     {{ old('parentID', $selectedParentID ?? '') == $parent->userID ? 'selected' : '' }}>
-                    {{ $parent->Pname }} ({{ $parent->email }})
+                    {{ $parent->Pname }} ({{ $parent->parentCode }} &middot; {{ $parent->email }})
                 </option>
             @endforeach
 
@@ -50,7 +50,32 @@
             <p class="hint" style="color:red">{{ $message }}</p>
         @enderror
 
-        <br><br>
+        <div class="grid2" style="margin-top:6px">
+            <div>
+                <label for="childID"><b>{{ __('About which child?') }}</b> <span class="muted small">({{ __('optional') }})</span></label>
+                <select name="childID" id="childID">
+                    <option value="">{{ __('-- Not about a specific child --') }}</option>
+                    @foreach ($parents as $parent)
+                        @foreach ($parent->children as $c)
+                            <option value="{{ $c->childID }}" data-parent="{{ $parent->userID }}"
+                                {{ (string) old('childID', $selectedChildID ?? '') === (string) $c->childID ? 'selected' : '' }}>{{ $c->Cname }}</option>
+                        @endforeach
+                    @endforeach
+                </select>
+                @error('childID')<p class="hint" style="color:red">{{ $message }}</p>@enderror
+            </div>
+            <div>
+                <label for="urgency"><b>{{ __('Urgency') }}</b></label>
+                <select name="urgency" id="urgency">
+                    @foreach (($urgencies ?? []) as $k => $v)
+                        <option value="{{ $k }}" @selected(old('urgency', 'INFO') === $k)>{{ __($v) }}</option>
+                    @endforeach
+                </select>
+            </div>
+        </div>
+        <p class="hint">{{ __('The child\'s name is shown on the notification. Urgent notifications are shown first and emailed to parents who only want urgent emails.') }}</p>
+
+        <br>
 
         <label for="message"><b>Notification Message</b></label>
 
@@ -74,5 +99,20 @@
     </form>
 
 </div>
+<script>
+(function () {
+    // Only list the selected parent's children.
+    const parent = document.getElementById('parentID');
+    const child = document.getElementById('childID');
+    function sync() {
+        child.querySelectorAll('option[data-parent]').forEach(function (o) {
+            const show = o.dataset.parent === parent.value;
+            o.hidden = !show; o.disabled = !show;
+            if (!show && o.selected) child.value = '';
+        });
+    }
+    parent.addEventListener('change', sync); sync();
+})();
+</script>
 
 @endsection

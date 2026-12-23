@@ -6,17 +6,25 @@
 <a href="{{ route('communication.index') }}">&larr; Back to child list</a>
 <div class="row" style="margin-top:10px">
     <div>
-        <h1>AAC Board</h1>
-        <p class="sub" style="margin:0">{{ $child->Cname }} &middot; tap a picture to hear it</p>
+        <h1>{{ __(':name\'s board', ['name' => $child->CFName]) }}</h1>
+        <p class="sub" style="margin:0">{{ $child->Cname }} &middot; <span data-mode-text>{{ __('tap a picture to hear it') }}</span></p>
     </div>
-    <div style="display:flex;gap:8px">
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a class="btn sm" href="{{ route('kid.settings', $child->childID) }}">{{ __('Child Mode') }}</a>
+        <button type="button" class="btn sm ghost" id="editToggle" aria-pressed="false">{{ __('Personalise board') }}</button>
+        <a class="btn sm sec" href="{{ route('communication.cards', $child->childID) }}">{{ __('My picture cards') }}</a>
         <a class="btn sm sec" href="{{ route('communication.history', $child->childID) }}">History</a>
-        <a class="btn sm" href="{{ route('communication.upload', $child->childID) }}">Add picture card</a>
+        <a class="btn sm sec" href="{{ route('communication.upload', $child->childID) }}">Add picture card</a>
     </div>
 </div>
 
+<div class="alert w edit-hint" hidden>{{ __('Personalise mode: tap ☆ to add a card to favourites, and the eye to hide or show it on :name\'s board. Hidden cards look faded here and are not shown to your child.', ['name' => $child->CFName]) }}
+    @if (($hiddenCount ?? 0) > 0) <b>{{ __(':count hidden', ['count' => $hiddenCount]) }}</b>@endif
+    <button type="button" class="btn sm" style="margin-left:8px" id="editDone">{{ __('Done') }}</button></div>
+
 <nav class="tabs" aria-label="Categories">
     <a href="{{ route('communication.board', $child->childID) }}" class="{{ $selected === null ? 'on' : '' }}">{{ __('All') }}</a>
+    <a href="{{ route('communication.board', ['childID' => $child->childID, 'category' => 'favourites']) }}" class="{{ $selected === 'favourites' ? 'on' : '' }}">&#9733; {{ __('Favourites') }}</a>
     @foreach ($categories as $category)
         <a href="{{ route('communication.board', ['childID' => $child->childID, 'category' => $category]) }}"
            class="{{ $selected === $category ? 'on' : '' }}">{{ __($category) }}</a>
@@ -32,7 +40,27 @@
     <button type="button" id="testSound" class="btn sm sec">{{ __('Test sound') }}</button>
 </div>
 
-@if (collect($groups)->every(fn ($cards) => $cards->isEmpty()))
+@php($favourites = $favourites ?? collect())
+@php($frequent = $frequent ?? collect())
+@php($tile = function ($card, $extra = null) {
+    return view('communication.partials.tile', ['card' => $card, 'extra' => $extra])->render();
+})
+
+@if ($selected === null || $selected === 'favourites')
+    <h2 class="cat">&#9733; {{ __('Favourites') }}</h2>
+    @if ($favourites->isEmpty())
+        <p class="muted small" style="margin-bottom:10px">{{ __('No favourites yet. Tap "Personalise board" and then ☆ on the cards :name uses most.', ['name' => $child->CFName]) }}</p>
+    @else
+        <div class="aac">@foreach ($favourites as $card){!! $tile($card) !!}@endforeach</div>
+    @endif
+@endif
+
+@if ($selected === null && $frequent->isNotEmpty())
+    <h2 class="cat">{{ __('Frequently used') }} <span class="muted small" style="font-weight:normal">&middot; {{ __('last 30 days') }}</span></h2>
+    <div class="aac">@foreach ($frequent as $card){!! $tile($card, $card->taps === 1 ? __('1 tap') : __(':count taps', ['count' => $card->taps])) !!}@endforeach</div>
+@endif
+
+@if ($selected !== 'favourites' && collect($groups)->every(fn ($cards) => $cards->isEmpty()))
     <div class="alert e" role="status">{{ __('No picture cards to show yet.') }}
         <a href="{{ route('communication.upload', $child->childID) }}">{{ __('Add picture card') }}</a></div>
 @endif
@@ -41,13 +69,7 @@
     @if ($cards->isNotEmpty())
         <h2 class="cat">{{ __($category) }}</h2>
         <div class="aac">
-            @foreach ($cards as $card)
-                <button type="button" class="tile" data-card="{{ $card->cardID }}" data-say="{{ __($card->speechText) }}">
-                    @if ($card->isCustom)<span class="mine">My card</span>@endif
-                    <img src="{{ $card->imageURL }}" alt="">
-                    <span>{{ __($card->cardName) }}</span>
-                </button>
-            @endforeach
+            @foreach ($cards as $card){!! $tile($card) !!}@endforeach
         </div>
     @endif
 @endforeach
@@ -128,8 +150,57 @@
         playAudio('Hello, can you hear me?');
     });
 
+    // ---- Personalise mode: favourites and hidden cards (saved per child)
+    const favUrl = @json(route('communication.favourite', [$child->childID, 987654321]));
+    const hideUrl = @json(route('communication.hide', [$child->childID, 987654321]));
+    let editing = false, changed = false;
+    function setEditing(on) {
+        editing = on;
+        document.body.classList.toggle('aac-editing', on);
+        document.querySelector('.edit-hint').hidden = !on;
+        document.getElementById('editToggle').setAttribute('aria-pressed', on ? 'true' : 'false');
+        document.getElementById('editToggle').textContent = on ? @json(__('Done')) : @json(__('Personalise board'));
+        if (!on && changed) location.reload();   // refresh the Favourites / Frequently used rows
+    }
+    document.getElementById('editToggle').addEventListener('click', () => setEditing(!editing));
+    document.getElementById('editDone').addEventListener('click', () => setEditing(false));
+
+    function post(url, cardID) {
+        return fetch(url.replace('987654321', cardID), {
+            method: 'POST',
+            headers: {'Accept': 'application/json', 'X-CSRF-TOKEN': csrf},
+            credentials: 'same-origin'
+        }).then(r => r.ok ? r.json() : Promise.reject(r));
+    }
+    document.querySelectorAll('[data-fav]').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            const id = btn.dataset.fav;
+            post(favUrl, id).then(function (res) {
+                changed = true;
+                document.querySelectorAll('[data-fav="' + id + '"]').forEach(function (b) {
+                    b.classList.toggle('on', res.isFavourite);
+                    b.innerHTML = res.isFavourite ? '&#9733;' : '&#9734;';
+                    b.setAttribute('aria-pressed', res.isFavourite ? 'true' : 'false');
+                });
+            }).catch(() => alert(@json(__('The change could not be saved. Please try again.'))));
+        });
+    });
+    document.querySelectorAll('[data-hide]').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            const id = btn.dataset.hide;
+            post(hideUrl, id).then(function (res) {
+                changed = true;
+                document.querySelectorAll('.tile-wrap[data-id="' + id + '"]').forEach(w => w.classList.toggle('is-hidden', res.isHidden));
+                document.querySelectorAll('[data-hide="' + id + '"]').forEach(b => b.setAttribute('aria-pressed', res.isHidden ? 'true' : 'false'));
+            }).catch(() => alert(@json(__('The change could not be saved. Please try again.'))));
+        });
+    });
+
     document.querySelectorAll('.tile').forEach(function (tile) {
         tile.addEventListener('click', function () {
+            if (editing) { tile.closest('.tile-wrap').querySelector('[data-fav]').click(); return; }
             const text = tile.dataset.say;
             playAudio(text);                       // US005 E1: if audio fails, the highlight below still confirms the tap
 

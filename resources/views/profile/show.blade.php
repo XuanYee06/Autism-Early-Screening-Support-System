@@ -3,17 +3,21 @@
 @section('title', 'View Profile')
 
 @section('content')
-<div class="row">
-    <div>
-        <h1>View Profile</h1>
-        <p class="sub">Your account details and your children.</p>
+@php($fullName = trim($user->PFName . ' ' . $user->PLName) ?: $user->email)
+<div class="profile-hero">
+    <div class="avatar big">{{ collect(explode(' ', $fullName))->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('') }}</div>
+    <div class="who">
+        <h1>{{ $fullName }}</h1>
+        <p><span class="chip">{{ __('Parent ID') }}: {{ $user->parentCode }}</span> <span class="muted">{{ $user->email }}</span></p>
+        <p class="muted small">{{ __('Parent') }} &middot; {{ __('Member since :date', ['date' => $user->accRegistrationDetails?->format('d M Y') ?? '–']) }}</p>
     </div>
     <a class="btn" href="{{ route('profile.edit') }}">Edit profile</a>
 </div>
 
 <div class="card">
+    <h2>{{ __('Account details') }}</h2>
     <table>
-        <tr><th style="width:35%">User ID</th><td>{{ $user->userID }}</td></tr>
+        <tr><th style="width:35%">{{ __('Parent ID') }}</th><td>{{ $user->parentCode }}</td></tr>
         <tr><th>First name</th><td>{{ $user->PFName }}</td></tr>
         <tr><th>Last name</th><td>{{ $user->PLName }}</td></tr>
         <tr><th>Email</th><td>{{ $user->email }}</td></tr>

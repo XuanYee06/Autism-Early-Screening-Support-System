@@ -33,4 +33,18 @@ class CommunicationLogDA
             ->orderBy('clickTimestamp')
             ->get();
     }
+
+    /** The cards this child tapped most in the last $days days: [cardID => taps], most used first. */
+    public function frequentCardIDs(int $childID, int $days = 30, int $limit = 8): array
+    {
+        return CommunicationLog::where('childID', $childID)
+            ->where('clickTimestamp', '>=', now()->subDays($days))
+            ->selectRaw('cardID, COUNT(*) as taps')
+            ->groupBy('cardID')
+            ->orderByDesc('taps')
+            ->limit($limit)
+            ->pluck('taps', 'cardID')
+            ->map(fn ($n) => (int) $n)
+            ->all();
+    }
 }

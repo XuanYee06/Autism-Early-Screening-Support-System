@@ -12,8 +12,8 @@
         @csrf
         @method('PUT')
 
-        <label for="userID">User ID</label>
-        <input id="userID" value="{{ $user->userID }}" readonly>
+        <label for="parentNo">{{ __('Parent ID') }}</label>
+        <input id="parentNo" value="{{ $user->parentCode }}" readonly>
 
         <div class="grid2">
             <div>

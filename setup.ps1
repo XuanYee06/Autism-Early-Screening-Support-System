@@ -39,7 +39,8 @@ if (-not (Test-Path ".env")) {
 }
 
 Write-Host "`n[3/5] Checking JWT secret ..." -ForegroundColor Cyan
-$envText = Get-Content ".env" -Raw
+$envPath = Join-Path $PSScriptRoot ".env"
+$envText = [IO.File]::ReadAllText($envPath, [Text.Encoding]::UTF8)
 if ($envText -notmatch "(?m)^JWT_SECRET=.{32,}") {
     $bytes = New-Object byte[] 32
     [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
@@ -49,7 +50,7 @@ if ($envText -notmatch "(?m)^JWT_SECRET=.{32,}") {
     } else {
         $envText += "`nJWT_SECRET=$secret`n"
     }
-    Set-Content ".env" $envText -NoNewline
+    [IO.File]::WriteAllText($envPath, $envText, (New-Object Text.UTF8Encoding($false)))
     Write-Host "JWT secret generated."
 } else {
     Write-Host "JWT secret already set."

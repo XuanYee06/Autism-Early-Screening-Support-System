@@ -1,5 +1,6 @@
 {{-- View Layer: LoginPage (UC01) --}}
 @extends('layouts.app')
+@section('split', '1')
 @section('title', 'Log in')
 @section('main_class', 'narrow')
 
