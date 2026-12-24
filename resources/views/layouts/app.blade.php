@@ -284,7 +284,7 @@
         body.aac-editing .tile{border-style:dashed}
     </style>
     <meta name="theme-color" content="#0E2C6E">
-    <link rel="stylesheet" href="{{ asset('css/aesss-theme.css') }}?v=11">
+    <link rel="stylesheet" href="{{ asset('css/aesss-theme.css') }}?v=12">
     <script src="{{ asset('js/aesss-ui.js') }}?v=3" defer></script>
 </head>
 @isset($authUser)

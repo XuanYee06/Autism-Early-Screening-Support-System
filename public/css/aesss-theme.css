@@ -30,7 +30,7 @@ body.auth-split:before{display:none!important}
 body.auth-split .top{grid-column:2;grid-row:1;background:transparent!important;border:none!important;box-shadow:none!important;padding:18px 40px!important;display:flex;justify-content:flex-end}
 body.auth-split .top .brand,body.auth-split .top .logo{display:none!important}
 body.auth-split .top select{background:#0A1A3C!important;color:#fff!important;border:1px solid rgba(255,255,255,.4)!important}
-body.auth-split main{grid-column:2;grid-row:2;display:flex;align-items:center;justify-content:center;padding:10px 40px 30px 20px!important;max-width:none!important;margin:0!important}
+body.auth-split main{grid-column:2;grid-row:2;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;padding:10px 40px 30px 20px!important;max-width:none!important;margin:0!important}
 body.auth-split main>*{width:100%;max-width:420px}
 body.auth-split .card{background:#fff!important;border:1px solid #fff!important;border-radius:20px!important;box-shadow:0 30px 70px rgba(0,6,24,.6)!important;padding:34px!important;color:#061633}
 body.auth-split .card h1{font-size:28px!important;color:#061633!important}
@@ -64,3 +64,5 @@ fieldset.q .opt:active{transform:scale(.97)}
 fieldset.q .opt:has(input:checked){background:#1E4799;color:#fff;box-shadow:0 2px 6px rgba(30,71,153,.3)}
 fieldset.q .opt:has(input:focus-visible){outline:3px solid #93B4E8;outline-offset:2px}
 fieldset.q.missing{background:#FFF6F5;border-radius:12px;box-shadow:inset 4px 0 0 #C62828;padding-left:12px}
+
+body.auth-split main>.alert{margin:0;text-align:left}
