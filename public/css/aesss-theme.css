@@ -65,4 +65,3 @@ fieldset.q .opt:has(input:checked){background:#1E4799;color:#fff;box-shadow:0 2p
 fieldset.q .opt:has(input:focus-visible){outline:3px solid #93B4E8;outline-offset:2px}
 fieldset.q.missing{background:#FFF6F5;border-radius:12px;box-shadow:inset 4px 0 0 #C62828;padding-left:12px}
 
-body.auth-split main>.alert{margin:0;text-align:left}
