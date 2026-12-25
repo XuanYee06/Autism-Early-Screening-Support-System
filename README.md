@@ -112,12 +112,12 @@ php artisan test
 | No records (US007 A1) or a load error (US007 E2) shows a message | `ngo/statistics.blade.php` |
 
 
-## 6. Known limits
+## 5. Known limits
 
 - Logging out deletes the token cookie. A copied token still works until its 60-minute window ends, because there is no server-side block list.
 - The Web Speech API voice depends on the browser and device. Chrome and Edge have English voices built in.
 
-## 7. Features
+## 6. Features
 
 **Parent Portal**
 - Register, log in and manage a profile with address
@@ -134,7 +134,7 @@ php artisan test
 
 Available in English, Bahasa Melayu and Chinese.
 
-## 8. Technology
+## 7. Technology
 
 - Laravel 11 (PHP 8.2 or newer) and Blade views
 - MySQL database
@@ -142,7 +142,7 @@ Available in English, Bahasa Melayu and Chinese.
 - Web Speech API for the picture-card voices
 - PHPUnit feature tests
 
-## 9. Installation (Windows with Laragon)
+## 8. Installation (Windows with Laragon)
 
 1. Install Laragon (laragon.org) and Git.
 2. Clone the project:
@@ -153,7 +153,7 @@ Available in English, Bahasa Melayu and Chinese.
 4. Optional: double-click `configure.bat` to enter Google sign-in keys and Gmail settings.
 5. Double-click `start.bat`, then open http://127.0.0.1:8000
 
-## 10. Demo account and tests
+## 9. Demo account and tests
 
 Parents register themselves. For the NGO portal, a demo staff account is created by the seeder:
 
@@ -164,7 +164,7 @@ Run the tests with:
 
         php artisan test
 
-## 11. Project structure
+## 10. Project structure
 
 | Folder | Purpose |
 |---|---|
