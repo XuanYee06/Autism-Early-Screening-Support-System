@@ -183,7 +183,7 @@ Run the tests with:
 
 | Folder | Purpose |
 |---|---|
-| `app/Models` | Entities such as User, Child, ScreeningTest |
+| `app/Models` | Entities |
 | `app/DataAccess` | Database queries |
 | `app/Http/Controllers` | Page and form logic |
 | `resources/views` | Blade pages |
