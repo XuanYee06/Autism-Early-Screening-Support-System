@@ -134,16 +134,16 @@ php artisan test
 
 ## 7. Features
 
-**Parent portal**
-- Register, log in (email or Google) and manage a profile with address
-- Add child profiles, with an eligibility check for ages 18–24 months
+**Parent Portal**
+- Register, log in and manage a profile with address
+- Add child profile with an eligibility check for ages 18–24 months
 - Take the M-CHAT-R screening and read the result and reports
 - AAC communication board with picture cards, voice and history
 - Notifications and follow-up reminders
 
-**NGO staff portal**
+**NGO Staff Portal**
 - Dashboard, inbox and children records
-- Statistics and reports, with export to Excel
+- Statistics and reports, able to export to Microsoft Excel
 - Edit the M-CHAT-R questions
 - Manage therapists and send notifications
 
