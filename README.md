@@ -178,3 +178,16 @@ Parents register themselves. For the NGO portal, a demo staff account is created
 Run the tests with:
 
         php artisan test
+
+## Project structure
+
+| Folder | Purpose |
+|---|---|
+| `app/Models` | Entities such as User, Child, ScreeningTest |
+| `app/DataAccess` | Database queries |
+| `app/Http/Controllers` | Page and form logic |
+| `resources/views` | Blade pages |
+| `routes/web.php` | All routes |
+| `database/migrations` | Table definitions |
+| `lang` | Malay and Chinese translations |
+| `tests/Feature` | Automated tests |
