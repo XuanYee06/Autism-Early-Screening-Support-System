@@ -111,21 +111,6 @@ php artisan test
 | NGO dashboard and statistics: children screened, results, risk distribution, totals only | `AnalyticsController` (`viewStatistics`, `generateAnalyticsReport`, `getTotalChildrenScreened`, `calculateRiskCount`) |
 | No records (US007 A1) or a load error (US007 E2) shows a message | `ngo/statistics.blade.php` |
 
-## 5. Where the code differs from the SDD text (fix the SDD or the code)
-
-1. **M-CHAT-R age range.** Table 4.12 (`isAgeEligible`) and Section 5.2.3 say 16–30 months, but US003 and Figure 6.2.2.1 say 18–24. The code uses 16–30, the official M-CHAT-R range. To use 18–24, set `AESSS_MCHAT_MIN_MONTHS=18` and `AESSS_MCHAT_MAX_MONTHS=24`.
-2. **Reminder method name.** Table 4.12 `triggerReminder()` calls `notificationController.createReminder()`, which is not in Table 4.17. The code calls `processScreeningResult()`.
-3. **Typo.** Table 4.17 `markNotificationaAsRead` is spelled `markNotificationAsRead` in the code.
-4. **`Notification.createdDate`.** It is `DATETIME`, not `VARCHAR(10)`, because Figure 6.2.4.1 shows the time and the list is sorted by it.
-5. **`User::authenticate()`.** It returns false when the stored password is empty. Table 4.1 step 4 says true, which would let anyone log into a Google-created account with any password.
-6. **Not in the method tables but shown in Section 6.2:**
-   - `ChildProfileController::deleteChild` (Fig. 6.2.1.9)
-   - the login role selector (Fig. 6.2.1.2)
-   - `CommunicationController::displayChildList`, `showUploadForm` (Figs. 6.2.3.1, 6.2.3.5)
-   - `AnalyticsController::showDashboard` (Fig. 6.2.4.3)
-   - `CommunicationBoardDA`
-7. **Empty results.** `PictureCardDA::getCardsByCategory` and `CommunicationLogDA::retrieveLogs` return an empty list instead of NULL when nothing is found.
-8. **Not built.** Section 5.1 mentions custom notification messages written by NGO staff, but there is no method or screen for it, so it is not built.
 
 ## 6. Known limits
 
