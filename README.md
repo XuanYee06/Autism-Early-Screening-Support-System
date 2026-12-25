@@ -1,4 +1,4 @@
-# AESSS – Autism Early Screening Support System (Laravel 11)
+# AESSS – Autism Early Screening Support System
 
 AESSS is a web system that helps parents screen toddlers for early signs of autism with the M-CHAT-R questionnaire, communicate with picture cards, and stay in touch with an NGO.
 
