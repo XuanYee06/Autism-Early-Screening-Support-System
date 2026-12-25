@@ -149,10 +149,10 @@ php artisan test
 
 Available in English, Bahasa Melayu and Chinese.
 
-## Technology
+## 8. Technology
 
 - Laravel 11 (PHP 8.2 or newer) and Blade views
-- SQLite by default, MySQL optional
+- MySQL database
 - JWT login (firebase/php-jwt) and Google sign-in (Laravel Socialite)
 - Web Speech API for the picture-card voices
 - PHPUnit feature tests
