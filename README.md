@@ -157,7 +157,7 @@ Available in English, Bahasa Melayu and Chinese.
 - Web Speech API for the picture-card voices
 - PHPUnit feature tests
 
-## Installation (Windows with Laragon)
+## 9. Installation (Windows with Laragon)
 
 1. Install Laragon (laragon.org) and Git.
 2. Clone the project:
