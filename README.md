@@ -1,6 +1,10 @@
 # AESSS – Autism Early Screening Support System (Laravel 11)
 
-Group G7 LogicForge. This is the whole system built from **SDD v4 (7/12/2026)**:
+AESSS is a web system that helps parents screen toddlers for early signs of autism with the M-CHAT-R questionnaire, communicate with picture cards, and stay in touch with an NGO.
+
+> The results are early screening information only. They are not a medical diagnosis.
+
+Group G7 LogicForge. This is the whole system built from **SDD v4 (6/12/2026)**:
 
 | Package | Use cases | Controller(s) | Entities | Data access |
 |---|---|---|---|---|
