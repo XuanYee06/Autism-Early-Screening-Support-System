@@ -179,7 +179,7 @@ Run the tests with:
 
         php artisan test
 
-## Project structure
+## 11. Project structure
 
 | Folder | Purpose |
 |---|---|
