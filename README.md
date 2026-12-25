@@ -18,7 +18,7 @@ Group G7 LogicForge. This is the whole system built from **SDD v4 (6/12/2026)**:
 
 - PHP 8.2 or newer, with the `pdo_sqlite` or `pdo_mysql`, `mbstring`, `fileinfo` and `openssl` extensions
 - Composer 2
-- MySQL 8 (database `aesss_db`, Section 5.1) or SQLite for quick testing
+- MySQL 8 (database `aesss_db`)
 
 ## 2. Set up
 
