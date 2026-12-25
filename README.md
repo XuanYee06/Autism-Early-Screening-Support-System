@@ -132,7 +132,7 @@ php artisan test
 - Logging out deletes the token cookie. A copied token still works until its 60-minute window ends, because there is no server-side block list.
 - The Web Speech API voice depends on the browser and device. Chrome and Edge have English voices built in.
 
-## Features
+## 7. Features
 
 **Parent portal**
 - Register, log in (email or Google) and manage a profile with address
@@ -147,4 +147,4 @@ php artisan test
 - Edit the M-CHAT-R questions
 - Manage therapists and send notifications
 
-Available in English, Bahasa Melayu and 中文.
+Available in English, Bahasa Melayu and Chinese.
