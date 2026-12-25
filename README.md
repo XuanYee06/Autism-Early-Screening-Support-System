@@ -156,3 +156,14 @@ Available in English, Bahasa Melayu and Chinese.
 - JWT login (firebase/php-jwt) and Google sign-in (Laravel Socialite)
 - Web Speech API for the picture-card voices
 - PHPUnit feature tests
+
+## Installation (Windows with Laragon)
+
+1. Install Laragon (laragon.org) and Git.
+2. Clone the project:
+
+        git clone https://github.com/XuanYee06/Autism-Early-Screening-Support-System.git
+
+3. Double-click `setup.bat` and wait until it says "Setup complete".
+4. Optional: double-click `configure.bat` to enter Google sign-in keys and Gmail settings.
+5. Double-click `start.bat`, then open http://127.0.0.1:8000
