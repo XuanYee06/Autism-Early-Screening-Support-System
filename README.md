@@ -167,3 +167,14 @@ Available in English, Bahasa Melayu and Chinese.
 3. Double-click `setup.bat` and wait until it says "Setup complete".
 4. Optional: double-click `configure.bat` to enter Google sign-in keys and Gmail settings.
 5. Double-click `start.bat`, then open http://127.0.0.1:8000
+
+## Demo account and tests
+
+Parents register themselves. For the NGO portal, a demo staff account is created by the seeder:
+
+- Email: `ngo.staff@aesss.test`
+- Password: `ChangeMe123` (demo only, change it for real use)
+
+Run the tests with:
+
+        php artisan test
