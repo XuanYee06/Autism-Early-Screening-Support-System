@@ -153,7 +153,7 @@ Available in English, Bahasa Melayu and Chinese.
 
 - Laravel 11 (PHP 8.2 or newer) and Blade views
 - MySQL database
-- JWT login (firebase/php-jwt) and Google sign-in (Laravel Socialite)
+- JWT login and Google sign-in
 - Web Speech API for the picture-card voices
 - PHPUnit feature tests
 
