@@ -155,7 +155,6 @@ Available in English, Bahasa Melayu and Chinese.
 ## 9. Demo account and tests
 
 Parents register themselves. For the NGO portal, a demo staff account is created by the seeder:
-
 - Email: `ngo.staff@aesss.test`
 - Password: `ChangeMe123` 
 
