@@ -14,8 +14,6 @@ Group G7 LogicForge. This is the whole system built from **SDD v4 (6/12/2026)**:
 | P004 Notification | UC08 Receive Reminder | `NotificationController` | `Notification` | `NotificationDA` |
 | P005 Statistic | UC07 View Statistics | `AnalyticsController` | | |
 
-Layers follow the package diagrams. The View layer is in `resources/views`, the Domain layer in `app/Http` and `app/Models`, and the Data Access layer in `app/DataAccess`. Controllers never query tables directly. Class and method names follow the method specification tables (Tables 4.1–4.20). Tables and columns follow Section 5.2, and the pages follow Section 6.2.
-
 ## 1. Requirements
 
 - PHP 8.2 or newer, with the `pdo_sqlite` or `pdo_mysql`, `mbstring`, `fileinfo` and `openssl` extensions
