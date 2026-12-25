@@ -12,7 +12,7 @@ Group G7 LogicForge. This is the whole system built from **SDD v4 (6/12/2026)**:
 | P002 Screening | UC03 M-CHAT-R Test, UC04 View Result | `ScreeningController` | `ScreeningTest`, `ScreeningResult` | `ScreeningTestDA`, `ScreeningResultDA` |
 | P003 Communication | UC05 Communicate, UC06 View Log | `CommunicationController` | `CommunicationBoard`, `PictureCard`, `CommunicationLog` | `CommunicationBoardDA`, `PictureCardDA`, `CommunicationLogDA` |
 | P004 Notification | UC08 Receive Reminder | `NotificationController` | `Notification` | `NotificationDA` |
-| P005 Statistic | UC07 View Statistics | `AnalyticsController` |
+| P005 Statistic | UC07 View Statistics | `AnalyticsController` | | |
 
 Layers follow the package diagrams. The View layer is in `resources/views`, the Domain layer in `app/Http` and `app/Models`, and the Data Access layer in `app/DataAccess`. Controllers never query tables directly. Class and method names follow the method specification tables (Tables 4.1–4.20). Tables and columns follow Section 5.2, and the pages follow Section 6.2.
 
