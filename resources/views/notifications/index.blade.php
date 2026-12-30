@@ -1,6 +1,6 @@
 {{-- View Layer: NotificationView (P004, Figures 6.2.4.1–6.2.4.2) – categories, urgency, mark all, restore --}}
 @extends('layouts.app')
-@section('title', 'Notifications')
+@section('title', __('Notifications'))
 @section('main_class', 'wide')
 
 @section('content')
@@ -127,7 +127,7 @@
         @if ($tab === 'deleted')
             {{ __('No deleted notifications.') }}
         @elseif ($tab === 'all')
-            No notifications are available.
+            {{ __('No notifications are available.') }}
         @else
             {{ __('No notifications in this category.') }}
         @endif

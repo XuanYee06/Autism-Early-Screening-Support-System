@@ -63,7 +63,7 @@ class MchatQuestionController extends Controller
             return back()->withErrors(['questionText' => self::SAVE_ERROR])->withInput();
         }
 
-        return redirect()->route('ngo.questions.index')->with('success', 'Question added. Parents will see it in their next screening.');
+        return redirect()->route('ngo.questions.index')->with('success', __('Question added. Parents will see it in their next screening.'));
     }
 
     public function showEditForm(int $questionID): View
@@ -83,7 +83,7 @@ class MchatQuestionController extends Controller
             return back()->withErrors(['questionText' => self::SAVE_ERROR])->withInput();
         }
 
-        return redirect()->route('ngo.questions.index')->with('success', 'Question updated.');
+        return redirect()->route('ngo.questions.index')->with('success', __('Question updated.'));
     }
 
     /** Hide a question from parents, or show it again. */
@@ -92,7 +92,7 @@ class MchatQuestionController extends Controller
         $question = $this->questionOrFail($questionID);
 
         if ($question->isActive && $this->questionDA->getActiveQuestions()->count() <= 1) {
-            return back()->withErrors(['questions' => 'At least one question must stay visible to parents.']);
+            return back()->withErrors(['questions' => __('At least one question must stay visible to parents.')]);
         }
 
         $this->questionDA->setActive($question, ! $question->isActive, $this->staffID($request));
@@ -115,15 +115,15 @@ class MchatQuestionController extends Controller
         $question = $this->questionOrFail($questionID);
 
         if ($question->isOfficial()) {
-            return back()->withErrors(['questions' => 'Official M-CHAT-R items cannot be deleted. Hide the question instead.']);
+            return back()->withErrors(['questions' => __('Official M-CHAT-R items cannot be deleted. Hide the question instead.')]);
         }
         if ($question->isActive && $this->questionDA->getActiveQuestions()->count() <= 1) {
-            return back()->withErrors(['questions' => 'At least one question must stay visible to parents.']);
+            return back()->withErrors(['questions' => __('At least one question must stay visible to parents.')]);
         }
 
         $this->questionDA->deleteQuestion($question);
 
-        return back()->with('success', 'Question deleted. Past results are not affected.');
+        return back()->with('success', __('Question deleted. Past results are not affected.'));
     }
 
     /** Risk cut-offs: Low up to lowMax, Medium up to mediumMax, High above. */
@@ -134,7 +134,7 @@ class MchatQuestionController extends Controller
         $validator = Validator::make($request->only('lowMax', 'mediumMax'), [
             'lowMax' => ['required', 'integer', 'min:0', 'max:255'],
             'mediumMax' => ['required', 'integer', 'min:0', 'max:255'],
-        ], ['required' => 'This field is required', 'integer' => 'Please enter a whole number']);
+        ], ['required' => __('This field is required'), 'integer' => 'Please enter a whole number']);
 
         $validator->after(function ($v) use ($request, $activeCount) {
             if ($v->errors()->isEmpty()) {
@@ -151,7 +151,7 @@ class MchatQuestionController extends Controller
 
         $this->questionDA->updateSettings((int) $request->input('lowMax'), (int) $request->input('mediumMax'), $this->staffID($request));
 
-        return back()->with('success', 'Risk cut-offs saved.');
+        return back()->with('success', __('Risk cut-offs saved.'));
     }
 
     public function resetToOfficial(Request $request): RedirectResponse
@@ -164,7 +164,7 @@ class MchatQuestionController extends Controller
             return back()->withErrors(['questions' => self::SAVE_ERROR]);
         }
 
-        return back()->with('success', 'The official M-CHAT-R questions and cut-offs are restored. Questions added by the NGO are hidden, not deleted.');
+        return back()->with('success', __('The official M-CHAT-R questions and cut-offs are restored. Questions added by the NGO are hidden, not deleted.'));
     }
 
     // -------------------------------------------------------------- helpers
@@ -178,9 +178,9 @@ class MchatQuestionController extends Controller
             'questionText_zh' => ['nullable', 'string', 'max:500'],
             'atRiskAnswer' => ['required', 'in:Yes,No'],
         ], [
-            'required' => 'This field is required',
-            'questionText.min' => 'The question must be at least 10 characters long',
-            'atRiskAnswer.in' => 'Please choose Yes or No',
+            'required' => __('This field is required'),
+            'questionText.min' => __('The question must be at least 10 characters long'),
+            'atRiskAnswer.in' => __('Please choose Yes or No'),
         ], [
             'questionText' => 'question (English)',
             'questionText_ms' => 'Bahasa Melayu text',

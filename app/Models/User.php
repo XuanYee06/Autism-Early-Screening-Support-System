@@ -36,7 +36,7 @@ class User extends Authenticatable
         'phoneNo',
         'street',
         'city',
-        'postcode',
+        'postcode', 'state',
         'role',
         'accRegistrationDetails',
         'emailVerifiedAt',
@@ -161,7 +161,7 @@ class User extends Authenticatable
             return null;
         }
 
-        return $this->street . ', ' . $this->postcode . ' ' . $this->city;
+        return $this->street . ', ' . $this->postcode . ' ' . $this->city . ($this->state ? ', ' . $this->state : '');
     }
 
     /** Returns the account details for display (password excluded). */

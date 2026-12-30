@@ -1,7 +1,7 @@
 {{-- View Layer: LoginPage (UC01) --}}
 @extends('layouts.app')
 @section('split', '1')
-@section('title', 'Log in')
+@section('title', __('Log in'))
 @section('main_class', 'narrow')
 
 @section('content')
@@ -37,7 +37,7 @@
         <button class="btn block" type="submit">{{ __('Log in') }}</button>
     </form>
 
-    <div class="or">or</div>
+    <div class="or">{{ __('or') }}</div>
     <a class="btn sec block" style="margin-top:14px" href="{{ route('google.redirect') }}">{{ __('Sign in with Google') }}</a>
 
     <p style="text-align:center;margin-top:20px">{{ __('New parent? ') }}<a href="{{ route('register') }}"><b>{{ __('Create an account') }}</b></a></p>

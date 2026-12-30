@@ -1,6 +1,6 @@
 {{-- View Layer: StaffProfilePage – the NGO staff member's details (read only) --}}
 @extends('layouts.app')
-@section('title', 'View Profile')
+@section('title', __('View Profile'))
 @section('main_class', 'wide')
 
 @section('content')
@@ -17,10 +17,10 @@
 <div class="card">
     <h2>{{ __('Account details') }}</h2>
     <table>
-        <tr><th style="width:35%">Staff No</th><td>{{ $user->staffNo }}</td></tr>
-        <tr><th>First name</th><td>{{ $user->SFName }}</td></tr>
-        <tr><th>Last name</th><td>{{ $user->SLName }}</td></tr>
-        <tr><th>Email</th><td>{{ $user->email }}</td></tr>
+        <tr><th style="width:35%">{{ __('Staff No') }}</th><td>{{ $user->staffNo }}</td></tr>
+        <tr><th>{{ __('First name') }}</th><td>{{ $user->SFName }}</td></tr>
+        <tr><th>{{ __('Last name') }}</th><td>{{ $user->SLName }}</td></tr>
+        <tr><th>{{ __('Email') }}</th><td>{{ $user->email }}</td></tr>
         @if ($user->phoneNo)<tr><th>{{ __('Phone number') }}</th><td>{{ $user->phoneNo }}</td></tr>@endif
     </table>
     <p class="hint">{{ __('NGO staff details are managed by the NGO.') }}</p>

@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'AESSS') – Autism Early Screening Support System</title>
+    <title>@yield('title', 'AESSS') – {{ __('Autism Early Screening Support System') }}</title>
     <style>
         *{box-sizing:border-box;margin:0;padding:0}
         body{font-family:Arial,Helvetica,sans-serif;color:#1f2a37;background:#F4F7FA;font-size:15px;line-height:1.45}
@@ -295,7 +295,7 @@
 <aside class="sidebar" id="sidebar" aria-label="{{ __('Main menu') }}">
     <a class="side-brand" href="{{ route($homeRoute) }}">
         <div class="logo">A</div>
-        <div><b>AESSS</b><small>{{ $portalName }}</small></div>
+        <div><b>{{ __('AESSS') }}</b><small>{{ $portalName }}</small></div>
     </a>
     <nav class="side-nav">
         @if ($portal === 'parent')
@@ -340,9 +340,9 @@
         <button class="menu-btn" type="button" aria-label="{{ __('Open menu') }}" onclick="document.body.classList.toggle('nav-open')"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
         <div class="crumb"><span>{{ $portalName }}</span><b>@yield('title', 'AESSS')</b></div>
         <div class="spacer"></div>
-        <select aria-label="Language" onchange="location.href=this.value" style="width:auto;min-height:34px;padding:4px 10px;font-size:13px">
-            <option value="{{ route('language.switch', 'en') }}" @selected(app()->getLocale() === 'en')>English</option>
-            <option value="{{ route('language.switch', 'ms') }}" @selected(app()->getLocale() === 'ms')>Bahasa Melayu</option>
+        <select aria-label="{{ __('Language') }}" onchange="location.href=this.value" style="width:auto;min-height:34px;padding:4px 10px;font-size:13px">
+            <option value="{{ route('language.switch', 'en') }}" @selected(app()->getLocale() === 'en')>{{ __('English') }}</option>
+            <option value="{{ route('language.switch', 'ms') }}" @selected(app()->getLocale() === 'ms')>{{ __('Bahasa Melayu') }}</option>
             <option value="{{ route('language.switch', 'zh') }}" @selected(app()->getLocale() === 'zh')>中文</option>
         </select>
         @if ($portal === 'parent')
@@ -354,7 +354,7 @@
     </header>
     <main class="@yield('main_class')">
         @if (session('success'))
-            <div class="alert ok flash" role="status">{{ session('success') }}<button type="button" class="x" aria-label="Close" onclick="this.parentElement.remove()">&times;</button></div>
+            <div class="alert ok flash" role="status">{{ session('success') }}<button type="button" class="x" aria-label="{{ __('Close') }}" onclick="this.parentElement.remove()">&times;</button></div>
         @endif
         @if ($errors->has('child'))
             <div class="alert e" role="alert">{{ $errors->first('child') }}</div>
@@ -442,7 +442,7 @@
 <body class="@hasSection('split') auth-split @endif">
 @hasSection('split')
 <aside class="split-art" aria-hidden="true">
-    <div class="brandrow"><div class="lg">A</div><div><b>AESSS</b><small>{{ __('Autism Early Screening Support System') }}</small></div></div>
+    <div class="brandrow"><div class="lg">A</div><div><b>{{ __('AESSS') }}</b><small>{{ __('Autism Early Screening Support System') }}</small></div></div>
     <img src="{{ asset('img/login-art.svg') }}" alt="" width="540" height="387">
     <div>
         <blockquote>&ldquo;{{ __('Every child communicates in their own way. Our job is to notice early, and to listen.') }}&rdquo;<span>{{ __('Early screening. Better support.') }}</span></blockquote>
@@ -452,11 +452,11 @@
 @endif
 <header class="top">
     <div class="logo">A</div>
-        <div class="brand">AESSS<small>@if (isset($authUser)){{ $authUser->hasRole('NGO_STAFF') ? __('NGO Admin Portal') : __('Parent Portal') }}@else {{ __('Autism Early Screening Support System') }} @endif</small></div>
+        <div class="brand">{{ __('AESSS') }}<small>@if (isset($authUser)){{ $authUser->hasRole('NGO_STAFF') ? __('NGO Admin Portal') : __('Parent Portal') }}@else {{ __('Autism Early Screening Support System') }} @endif</small></div>
     <div class="spacer"></div>
-    <select aria-label="Language" onchange="location.href=this.value" style="width:auto;min-height:34px;padding:4px 10px;font-size:13px">
-        <option value="{{ route('language.switch', 'en') }}" @selected(app()->getLocale() === 'en')>English</option>
-        <option value="{{ route('language.switch', 'ms') }}" @selected(app()->getLocale() === 'ms')>Bahasa Melayu</option>
+    <select aria-label="{{ __('Language') }}" onchange="location.href=this.value" style="width:auto;min-height:34px;padding:4px 10px;font-size:13px">
+        <option value="{{ route('language.switch', 'en') }}" @selected(app()->getLocale() === 'en')>{{ __('English') }}</option>
+        <option value="{{ route('language.switch', 'ms') }}" @selected(app()->getLocale() === 'ms')>{{ __('Bahasa Melayu') }}</option>
         <option value="{{ route('language.switch', 'zh') }}" @selected(app()->getLocale() === 'zh')>中文</option>
     </select>
 

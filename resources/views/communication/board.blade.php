@@ -1,9 +1,9 @@
 {{-- View Layer: AAC Board in Child Mode (P003, Figures 6.2.3.2–6.2.3.4) --}}
 @extends('layouts.app')
-@section('title', 'AAC Board')
+@section('title', __('AAC Board'))
 
 @section('content')
-<a href="{{ route('communication.index') }}">&larr; Back to child list</a>
+<a href="{{ route('communication.index') }}">&larr; {{ __('Back to child list') }}</a>
 <div class="row" style="margin-top:10px">
     <div>
         <h1>{{ __(':name\'s board', ['name' => $child->CFName]) }}</h1>
@@ -13,8 +13,8 @@
         <a class="btn sm" href="{{ route('kid.settings', $child->childID) }}">{{ __('Child Mode') }}</a>
         <button type="button" class="btn sm ghost" id="editToggle" aria-pressed="false">{{ __('Personalise board') }}</button>
         <a class="btn sm sec" href="{{ route('communication.cards', $child->childID) }}">{{ __('My picture cards') }}</a>
-        <a class="btn sm sec" href="{{ route('communication.history', $child->childID) }}">History</a>
-        <a class="btn sm sec" href="{{ route('communication.upload', $child->childID) }}">Add picture card</a>
+        <a class="btn sm sec" href="{{ route('communication.history', $child->childID) }}">{{ __('History') }}</a>
+        <a class="btn sm sec" href="{{ route('communication.upload', $child->childID) }}">{{ __('Add picture card') }}</a>
     </div>
 </div>
 
@@ -22,7 +22,7 @@
     @if (($hiddenCount ?? 0) > 0) <b>{{ __(':count hidden', ['count' => $hiddenCount]) }}</b>@endif
     <button type="button" class="btn sm" style="margin-left:8px" id="editDone">{{ __('Done') }}</button></div>
 
-<nav class="tabs" aria-label="Categories">
+<nav class="tabs" aria-label="{{ __('Categories') }}">
     <a href="{{ route('communication.board', $child->childID) }}" class="{{ $selected === null ? 'on' : '' }}">{{ __('All') }}</a>
     <a href="{{ route('communication.board', ['childID' => $child->childID, 'category' => 'favourites']) }}" class="{{ $selected === 'favourites' ? 'on' : '' }}">&#9733; {{ __('Favourites') }}</a>
     @foreach ($categories as $category)
@@ -33,10 +33,10 @@
 
 <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 14px">
     <label for="vol" style="font-weight:600">{{ __('Volume') }}</label>
-    <input id="vol" type="range" min="0" max="100" step="5" value="100" style="width:160px;min-height:0;padding:0;border:0;background:transparent;accent-color:#1D4E9E;cursor:pointer" aria-label="Card volume">
+    <input id="vol" type="range" min="0" max="100" step="5" value="100" style="width:160px;min-height:0;padding:0;border:0;background:transparent;accent-color:#1D4E9E;cursor:pointer" aria-label="{{ __('Card volume') }}">
     <span id="volNum" class="hint" style="margin:0;min-width:42px">100%</span>
     <label for="voice" style="font-weight:600">{{ __('Voice') }}</label>
-    <select id="voice" style="max-width:240px" aria-label="Card voice"></select>
+    <select id="voice" style="max-width:240px" aria-label="{{ __('Card voice') }}"></select>
     <button type="button" id="testSound" class="btn sm sec">{{ __('Test sound') }}</button>
 </div>
 

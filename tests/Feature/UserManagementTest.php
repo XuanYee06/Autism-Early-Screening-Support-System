@@ -218,8 +218,8 @@ class UserManagementTest extends TestCase
         $child = Child::first();
 
         $this->asUser($parent)->put("/children/{$child->childID}", [
-            'CFName' => 'Adam', 'CLName' => 'Haikal', 'relationship' => 'Guardian', 'childIC' => '990101-01-1111'                      // ignored: IC is locked
-        ])->assertRedirect(route('children.index'));
+            'CFName' => 'Adam', 'CLName' => 'Haikal', 'relationship' => 'Guardian', 'childIC' => '990101-01-1111'  // ignored: IC is locked
+        ] + $this->bppokuFields())->assertRedirect(route('children.index'));
 
         $child->refresh();
         $this->assertSame('Adam Haikal', $child->Cname);

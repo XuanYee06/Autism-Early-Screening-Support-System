@@ -46,7 +46,7 @@ class CommunicationController extends Controller
         $children = $this->childDA->findByParent($this->parentID($request));
         if ($children->isEmpty()) {
             return redirect()->route('children.create')
-                ->withErrors(['child' => 'Please register a child profile first']);
+                ->withErrors(['child' => __('Please register a child profile first')]);
         }
 
         return view('communication.children', ['children' => $children]);
@@ -162,10 +162,10 @@ class CommunicationController extends Controller
             'speechText' => ['nullable', 'string', 'max:255'],
             'scope' => ['nullable', 'in:all,child'],
         ], [
-            'imageFile.required' => 'Please choose a picture.',
-            'imageFile.mimes' => 'The picture must be a JPG, PNG or WebP file.',
-            'imageFile.max' => 'The picture must not be larger than ' . ($maxKb / 1024) . ' MB.',
-            'categoryName.in' => 'Please select a category.',
+            'imageFile.required' => __('Please choose a picture.'),
+            'imageFile.mimes' => __('The picture must be a JPG, PNG or WebP file.'),
+            'imageFile.max' => __('The picture must not be larger than ') . ($maxKb / 1024) . ' MB.',
+            'categoryName.in' => __('Please select a category.'),
         ], [
             'cardName' => 'card name',
             'categoryName' => 'category name',
@@ -204,7 +204,7 @@ class CommunicationController extends Controller
 
         return redirect()
             ->route('communication.board', ['childID' => $childID, 'category' => $request->input('categoryName')])
-            ->with('success', 'Picture card uploaded.');
+            ->with('success', __('Picture card uploaded.'));
     }
 
     /** Communication History (Figure 6.2.3.8): the cards tapped on one day. */
@@ -300,9 +300,9 @@ class CommunicationController extends Controller
             'speechText' => ['nullable', 'string', 'max:255'],
             'scope' => ['nullable', 'in:all,child'],
         ], [
-            'imageFile.mimes' => 'The picture must be a JPG, PNG or WebP file.',
-            'imageFile.max' => 'The picture must not be larger than ' . ($maxKb / 1024) . ' MB.',
-            'categoryName.in' => 'Please select a category.',
+            'imageFile.mimes' => __('The picture must be a JPG, PNG or WebP file.'),
+            'imageFile.max' => __('The picture must not be larger than ') . ($maxKb / 1024) . ' MB.',
+            'categoryName.in' => __('Please select a category.'),
         ], ['cardName' => 'card name', 'categoryName' => 'category name']);
 
         if ($validator->fails()) {
@@ -330,7 +330,7 @@ class CommunicationController extends Controller
         } catch (\Throwable $e) {
             Log::error('Picture card update failed', ['error' => $e->getMessage()]);
 
-            return back()->withErrors(['upload' => 'The picture card could not be saved. Please try again.'])->withInput();
+            return back()->withErrors(['upload' => __('The picture card could not be saved. Please try again.')])->withInput();
         }
 
         return redirect()->route('communication.cards', $childID)->with('success', __('Picture card updated.'));

@@ -45,7 +45,7 @@
                         <td>@include('children.partials.eligibility', ['child' => $r->child, 'compact' => true])</td>
                         <td style="text-align:right;white-space:nowrap">
                             <a class="btn sm ghost" href="{{ route('ngo.children.show', $r->child->childID) }}#history">{{ __('History') }}</a>
-                            <a class="btn sm sec" href="{{ route('ngo.children.record', $r->child->childID) }}">PDF</a>
+                            <a class="btn sm sec" href="{{ route('ngo.children.record', $r->child->childID) }}">{{ __('PDF') }}</a>
                         </td>
                     </tr>
                 @endforeach

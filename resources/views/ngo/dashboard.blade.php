@@ -1,18 +1,18 @@
 
 {{-- View Layer: NGO Dashboard (P004, Figure 6.2.4.3) --}}
 @extends('layouts.app')
-@section('title', 'NGO Dashboard')
+@section('title', __('NGO Dashboard'))
 
 @section('content')
-<h1>NGO Dashboard</h1>
+<h1>{{ __('NGO Dashboard') }}</h1>
 
 <p class="sub">
-    Welcome, <b>{{ $authUser->Sname }}</b>
-    &middot; Staff No: <b>{{ $authUser->staffNo }}</b>
+    {{ __('Welcome,') }} <b>{{ $authUser->Sname }}</b>
+    &middot; {{ __('Staff No:') }} <b>{{ $authUser->staffNo }}</b>
 </p>
 
 <p class="sub">
-    Choose what you would like to view.
+    {{ __('Choose what you would like to view.') }}
 </p>
 
 @php($alerts = \App\Models\StaffNotification::with('child')->where('userID', $authUser->userID)->where('isRead', false)->orderByDesc('createdDate')->limit(3)->get())
@@ -70,7 +70,7 @@
             <a class="btn sec" href="#" data-dropdown>{{ __('Download report') }} &#9662;</a>
             <div class="dropdown-menu">
                 @foreach (\App\Http\Controllers\NgoReportController::PERIODS as $k => $v)
-                    <a href="{{ route('ngo.report', ['period' => $k]) }}">{{ __($v) }}<small>PDF</small></a>
+                    <a href="{{ route('ngo.report', ['period' => $k]) }}">{{ __($v) }}<small>{{ __('PDF') }}</small></a>
                 @endforeach
             </div>
         </div>
@@ -90,14 +90,14 @@
             </svg>
         </div>
 
-        <h2 style="margin:10px 0 2px">Analytics</h2>
+        <h2 style="margin:10px 0 2px">{{ __('Analytics') }}</h2>
         <p class="sub" style="font-size:13px">
-            View screening statistics
+            {{ __('View screening statistics') }}
         </p>
 
         <a class="btn block" style="margin-top:0"
            href="{{ route('ngo.statistics') }}">
-            View statistics
+            {{ __('View statistics') }}
         </a>
     </div>
 
@@ -112,14 +112,14 @@
             </svg>
         </div>
 
-        <h2 style="margin:10px 0 2px">M-CHAT-R Questions</h2>
+        <h2 style="margin:10px 0 2px">{{ __('M-CHAT-R Questions') }}</h2>
         <p class="sub" style="font-size:13px">
-            Edit the screening questions
+            {{ __('Edit the screening questions') }}
         </p>
 
         <a class="btn block" style="margin-top:0"
            href="{{ route('ngo.questions.index') }}">
-            Manage questions
+            {{ __('Manage questions') }}
         </a>
     </div>
 
@@ -134,14 +134,14 @@
             </svg>
         </div>
 
-        <h2 style="margin:10px 0 2px">Notifications</h2>
+        <h2 style="margin:10px 0 2px">{{ __('Notifications') }}</h2>
         <p class="sub" style="font-size:13px">
-            Send recommended next steps to parents
+            {{ __('Send recommended next steps to parents') }}
         </p>
 
         <a class="btn block" style="margin-top:0"
            href="{{ route('ngo.notifications.create') }}">
-            Send notification
+            {{ __('Send notification') }}
         </a>
     </div>
 

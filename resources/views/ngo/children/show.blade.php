@@ -55,7 +55,7 @@
                         <tr><td>{{ $t->dateTaken->format('d M Y, h:i A') }}</td><td>{{ $t->childAgeInMonths }} {{ __('m') }}</td>
                             <td><b>{{ $t->totalScore }}</b> / {{ $t->getQuestionCount() ?: 20 }}</td>
                             <td><span class="badge risk-{{ strtolower($r) }}">{{ $labels[$r] }}</span></td><td>{{ (int) $t->result?->followUpCount }}</td>
-                            <td style="text-align:right"><a class="btn sm sec" href="{{ route('ngo.children.test', [$child->childID, $t->testID]) }}">PDF</a></td></tr>
+                            <td style="text-align:right"><a class="btn sm sec" href="{{ route('ngo.children.test', [$child->childID, $t->testID]) }}">{{ __('PDF') }}</a></td></tr>
                     @endforeach
                     </tbody>
                 </table>
@@ -157,7 +157,7 @@
                 <tr><td class="muted">{{ __('Date of birth') }}</td><td>{{ $child->DOB->format('d M Y') }}</td></tr>
                 <tr><td class="muted">{{ __('Screening window') }}</td><td>{{ $child->screeningStartDate()->format('d M Y') }} – {{ $child->screeningEndDate()->format('d M Y') }}</td></tr>
                 <tr><td class="muted">{{ __('State') }}</td><td>{{ $child->state ?? '–' }}</td></tr>
-                <tr><td class="muted">{{ __('Relationship') }}</td><td>{{ $child->relationship }}</td></tr>
+                <tr><td class="muted">{{ __('Relationship') }}</td><td>{{ __((string) $child->relationship) }}</td></tr>
             </table>
         </div>
     </div>

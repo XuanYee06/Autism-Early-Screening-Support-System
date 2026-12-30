@@ -1,6 +1,6 @@
 {{-- View Layer: parent's Child Mode page (P003). Set a PIN once; the child then uses the board alone. --}}
 @extends('layouts.app')
-@section('title', 'Child Mode')
+@section('title', __('Child Mode'))
 @section('main_class', 'wide')
 
 @section('content')
@@ -34,8 +34,8 @@
 
             <label for="lang">{{ __('Language of the spoken words') }}</label>
             <select id="lang" name="lang">
-                <option value="en" @selected($lang === 'en')>English</option>
-                <option value="ms" @selected($lang === 'ms')>Bahasa Melayu</option>
+                <option value="en" @selected($lang === 'en')>{{ __('English') }}</option>
+                <option value="ms" @selected($lang === 'ms')>{{ __('Bahasa Melayu') }}</option>
                 <option value="zh" @selected($lang === 'zh')>中文</option>
             </select>
             <button class="btn block" type="submit">{{ __('Turn on Child Mode') }}</button>
@@ -60,7 +60,7 @@
         <p class="sub">{{ __('Do this once on the child\'s device. After that, the child taps the icon and the board opens full screen, even without internet.') }}</p>
         <div class="grid2">
             <div class="how">
-                <h3>Android (Chrome)</h3>
+                <h3>{{ __('Android (Chrome)') }}</h3>
                 <ol class="steps">
                     <li>{{ __('Open the link above in Chrome.') }}</li>
                     <li>{{ __('Tap the "Install" button at the top, or the ⋮ menu and then "Install app".') }}</li>
@@ -68,7 +68,7 @@
                 </ol>
             </div>
             <div class="how">
-                <h3>iPhone / iPad (Safari)</h3>
+                <h3>{{ __('iPhone / iPad (Safari)') }}</h3>
                 <ol class="steps">
                     <li>{{ __('Open the link above in Safari.') }}</li>
                     <li>{{ __('Tap the Share button, then "Add to Home Screen".') }}</li>
@@ -107,8 +107,8 @@
             @error('pin')<div class="err">{{ $message }}</div>@enderror
             <label for="lang">{{ __('Language of the spoken words') }}</label>
             <select id="lang" name="lang">
-                <option value="en" @selected($lang === 'en')>English</option>
-                <option value="ms" @selected($lang === 'ms')>Bahasa Melayu</option>
+                <option value="en" @selected($lang === 'en')>{{ __('English') }}</option>
+                <option value="ms" @selected($lang === 'ms')>{{ __('Bahasa Melayu') }}</option>
                 <option value="zh" @selected($lang === 'zh')>中文</option>
             </select>
             <div class="actions" style="margin-top:16px"><button class="btn" type="submit">{{ __('Save changes') }}</button></div>

@@ -1,6 +1,6 @@
 {{-- NGO Admin Portal: notification inbox --}}
 @extends('layouts.app')
-@section('title', 'Notification inbox')
+@section('title', __('Notification inbox'))
 
 @section('content')
 <div class="page-head">

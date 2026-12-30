@@ -31,38 +31,22 @@ class Child extends Model
         'DOB',
         'gender',
         'address',
+        'street',
+        'city',
+        'postcode',
         'relationship',
-        // BPPOKU (Pindaan 2019) Bahagian A – see BPPOKU_FIELDS
-        ...self::BPPOKU_FIELDS,
+        ...self::PERSONAL_FIELDS,
     ];
 
     protected $casts = [
         'DOB' => 'date',
         'numberOfChildren' => 'integer',
-        'seekingEmployment' => 'boolean',
     ];
 
-    /**
-     * The rest of BPPOKU (Pindaan 2019) Bahagian A for the child as the applicant
-     * (Pemohon). The child's name, MyKid, address and the parent's relationship
-     * are the existing columns above. Maklumat Waris Terdekat is ChildNextOfKin.
-     */
-    public const BPPOKU_FIELDS = [
-        // Maklumat Peribadi
+    /** Extra personal details. `state` is part of the child's home address. */
+    public const PERSONAL_FIELDS = [
         'militaryIcNo', 'maritalStatus', 'numberOfChildren',
         'homePhone', 'officePhone', 'mobilePhone', 'email', 'state',
-        // Maklumat Pendidikan
-        'educationLevel', 'educationLevelOther', 'fieldOfStudy', 'institutionName',
-        // Maklumat Pekerjaan
-        'employmentSector', 'employmentStatus', 'occupation',
-        'employerName', 'employerPhone', 'employerAddress', 'employerCity', 'employerPostcode', 'employerState',
-        'incomeRange', 'otherIncomeSource', 'seekingEmployment',
-    ];
-
-    /** Cleared when the employment sector is "Not applicable". */
-    private const BPPOKU_EMPLOYER_FIELDS = [
-        'occupation', 'employerName', 'employerPhone', 'employerAddress',
-        'employerCity', 'employerPostcode', 'employerState', 'incomeRange',
     ];
 
     public function parent(): BelongsTo
@@ -70,7 +54,6 @@ class Child extends Model
         return $this->belongsTo(User::class, 'parentID', 'userID');
     }
 
-    /** BPPOKU Bahagian A – Maklumat Waris Terdekat. */
     // ------------------------------------------------ NGO: screenings and therapist
 
     /** All M-CHAT-R tests of this child. */
@@ -96,30 +79,19 @@ class Child extends Model
         return $this->hasOne(ChildNextOfKin::class, 'childID', 'childID');
     }
 
-    /** Sets the BPPOKU Bahagian A fields (personal, education, employment) from validated data. */
-    public function setBppokuDetails(array $details): void
+    /** Sets the address parts and other personal details from validated data. */
+    public function setPersonalDetails(array $details): void
     {
-        if ($details === []) {
-            return;   // nothing sent: keep the stored BPPOKU details
-        }
-
-        foreach (self::BPPOKU_FIELDS as $field) {
-            if (! array_key_exists($field, $details)) {
-                continue;
+        foreach (['street', 'city', 'postcode', ...self::PERSONAL_FIELDS] as $field) {
+            if (array_key_exists($field, $details)) {
+                $value = is_string($details[$field]) ? trim($details[$field]) : $details[$field];
+                $this->{$field} = $value === '' ? null : $value;
             }
-            $value = $details[$field];
-            $this->{$field} = is_string($value) ? (trim($value) === '' ? null : trim($value)) : $value;
         }
 
-        $this->seekingEmployment = (bool) ($details['seekingEmployment'] ?? false);
-
-        if ($this->educationLevel !== 'Other') {
-            $this->educationLevelOther = null;
-        }
-        if ($this->employmentSector === 'Not applicable') {
-            foreach (self::BPPOKU_EMPLOYER_FIELDS as $field) {
-                $this->{$field} = null;
-            }
+        // `address` keeps the one-line version used by the NGO pages and PDF reports.
+        if ($this->street) {
+            $this->address = "{$this->street}, {$this->postcode} {$this->city}, {$this->state}";
         }
     }
 
@@ -137,14 +109,13 @@ class Child extends Model
         $this->childIC = $details['childIC'];
         $this->DOB = $details['DOB'];
         $this->gender = $details['gender'];
-        $this->address = trim($details['address']);
         $this->relationship = $details['relationship'];
+        $this->setPersonalDetails($details);
     }
 
     /**
      * Updates the editable fields. IC, date of birth and gender identify the
-     * child and are locked after the profile is created. The address always
-     * follows the parent's profile, so it is not edited here.
+     * child and are locked after the profile is created.
      */
     public function updateDetails(string $cfName, string $clName, string $relationship): bool
     {
@@ -203,10 +174,10 @@ class Child extends Model
     public function screeningEligibilityText(): string
     {
         return match ($this->screeningStatus()) {
-            'eligible' => 'Eligible for screening until ' . $this->screeningEndDate()->format('d M Y'),
-            'too_young' => 'Not eligible yet – can be screened from ' . $this->screeningStartDate()->format('d M Y'),
-            default => sprintf('Not eligible – screening is only for children aged %d to %d months',
-                config('aesss.mchat_min_months'), config('aesss.mchat_max_months')),
+            'eligible' => __('Eligible for screening until :date', ['date' => $this->screeningEndDate()->format('d M Y')]),
+            'too_young' => __('Not eligible yet – can be screened from :date', ['date' => $this->screeningStartDate()->format('d M Y')]),
+            default => __('Not eligible – screening is only for children aged :min to :max months', ['min' => config('aesss.mchat_min_months'),
+                'max' => config('aesss.mchat_max_months')]),
         };
     }
 

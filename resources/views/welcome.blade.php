@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>AESSS – Autism Early Screening Support System</title>
+    <title>{{ __('AESSS – Autism Early Screening Support System') }}</title>
     <style>
         *{box-sizing:border-box;margin:0;padding:0}
         body{font-family:Arial,Helvetica,sans-serif}
@@ -18,9 +18,9 @@
 <body>
 <main class="hero">
     <div class="logo">A</div>
-    <h1>AESSS</h1>
-    <p>Early screening. Better support.</p>
-    <a href="{{ route('login') }}">Get started</a>
+    <h1>{{ __('AESSS') }}</h1>
+    <p>{{ __('Early screening. Better support.') }}</p>
+    <a href="{{ route('login') }}">{{ __('Get started') }}</a>
 </main>
 </body>
 </html>

@@ -46,7 +46,7 @@ class ScreeningController extends Controller
 
         if ($children->isEmpty()) {
             return redirect()->route('children.create')
-                ->withErrors(['child' => 'Please register a child profile first']);
+                ->withErrors(['child' => __('Please register a child profile first')]);
         }
 
         return view('screening.children', [
@@ -61,7 +61,7 @@ class ScreeningController extends Controller
     {
         $child = $this->ownChild($childID, $this->parentID($request));
         if ($child === null) {
-            return redirect()->route('screening.index')->withErrors(['child' => 'Child not found']);
+            return redirect()->route('screening.index')->withErrors(['child' => __('Child not found')]);
         }
 
         if (! $this->isAgeEligible($child->getAgeInMonths(now()))) {
@@ -93,7 +93,7 @@ class ScreeningController extends Controller
         $parentID = $this->parentID($request);
         $child = $this->ownChild($childID, $parentID);
         if ($child === null) {
-            return redirect()->route('screening.index')->withErrors(['child' => 'Child not found']);
+            return redirect()->route('screening.index')->withErrors(['child' => __('Child not found')]);
         }
 
         if (! $this->isAgeEligible($child->getAgeInMonths(now()))) {

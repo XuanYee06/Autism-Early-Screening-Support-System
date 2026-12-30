@@ -41,12 +41,6 @@ class ChildDA
         return Child::where('childIC', $ic)->first();
     }
 
-    /** Copies the parent's address onto every child of that parent. Returns the number of rows updated. */
-    public function syncAddressForParent(int $parentID, string $address): int
-    {
-        return Child::where('parentID', $parentID)->update(['address' => $address]);
-    }
-    
     /** UPDATE the child row. Returns true when the save succeeds. */
     public function updateChild(Child $child): bool
     {

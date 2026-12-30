@@ -1,6 +1,6 @@
 {{-- Parent: my custom picture cards – edit and remove --}}
 @extends('layouts.app')
-@section('title', 'My picture cards')
+@section('title', __('My picture cards'))
 
 @section('content')
 <a href="{{ route('communication.board', $child->childID) }}">&larr; {{ __('Back to board') }}</a>

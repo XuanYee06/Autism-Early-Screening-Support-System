@@ -2,15 +2,15 @@
 {{-- View Layer: NGO Custom Notification Form (P004, UC09) --}}
 @extends('layouts.app')
 
-@section('title', 'Send Notification')
+@section('title', __('Send Notification'))
 @section('main_class', 'narrow wide')
 
 @section('content')
 
-<h1 style="text-align:center">Send Notification</h1>
+<h1 style="text-align:center">{{ __('Send Notification') }}</h1>
 
 <p class="sub" style="text-align:center">
-    Send recommended next steps to a specific parent.
+    {{ __('Send recommended next steps to a specific parent.') }}
 </p>
 
 @if (session('success'))
@@ -32,10 +32,10 @@
     <form method="POST" action="{{ route('ngo.notifications.store') }}">
         @csrf
 
-        <label for="parentID"><b>Select Parent</b></label>
+        <label for="parentID"><b>{{ __('Select Parent') }}</b></label>
 
         <select name="parentID" id="parentID" required>
-            <option value="">-- Select a parent --</option>
+            <option value="">-- {{ __('Select a parent') }} --</option>
 
             @foreach ($parents as $parent)
                 <option value="{{ $parent->userID }}"
@@ -77,7 +77,7 @@
 
         <br>
 
-        <label for="message"><b>Notification Message</b></label>
+        <label for="message"><b>{{ __('Notification Message') }}</b></label>
 
         <textarea
             name="message"
@@ -85,14 +85,14 @@
             rows="5"
             maxlength="255"
             required
-            placeholder="Enter recommended next steps for the parent..."
+            placeholder="{{ __('Enter recommended next steps for the parent...') }}"
         >{{ old('message') }}</textarea>
 
-        <p class="hint">Maximum 255 characters.</p>
+        <p class="hint">{{ __('Maximum 255 characters.') }}</p>
 
         <div style="display:flex;gap:10px;margin-top:20px">
             <button type="submit" class="btn">
-                Send Notification
+                {{ __('Send Notification') }}
             </button>
         </div>
 

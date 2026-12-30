@@ -77,7 +77,7 @@ class NgoChildController extends Controller
         $data = $request->validate([
             'therapistID' => ['required', 'integer', Rule::exists('therapists', 'therapistID')->where('isActive', true)],
             'notes' => ['nullable', 'string', 'max:255'],
-        ], ['therapistID.required' => 'Please choose a therapist', 'therapistID.exists' => 'Please choose an active therapist']);
+        ], ['therapistID.required' => __('Please choose a therapist'), 'therapistID.exists' => __('Please choose an active therapist')]);
 
         $therapist = $this->therapistDA->findById((int) $data['therapistID']);
         $this->therapistDA->assign($child, $therapist, $this->staffID($request), $data['notes'] ?? null);
@@ -106,7 +106,7 @@ class NgoChildController extends Controller
         $data = $request->validate([
             'message' => ['required', 'string', 'max:255'],
             'therapistID' => ['nullable', 'integer', Rule::exists('therapists', 'therapistID')->where('isActive', true)],
-        ], ['message.required' => 'Please write a message to the parent', 'therapistID.exists' => 'Please choose an active therapist']);
+        ], ['message.required' => __('Please write a message to the parent'), 'therapistID.exists' => __('Please choose an active therapist')]);
 
         $therapistID = null;
         if (! empty($data['therapistID'])) {
@@ -138,10 +138,10 @@ class NgoChildController extends Controller
         }
 
         if (! $saved) {
-            return back()->withInput()->withErrors(['message' => 'The follow-up could not be sent. Please try again.']);
+            return back()->withInput()->withErrors(['message' => __('The follow-up could not be sent. Please try again.')]);
         }
 
-        return back()->with('success', 'Follow-up sent to ' . ($child->parent?->Pname ?? 'the parent') . '.');
+        return back()->with('success', __('Follow-up sent to ') . ($child->parent?->Pname ?? 'the parent') . '.');
     }
 
     /** PDF of the child's screening record. */

@@ -1,6 +1,6 @@
 {{-- Parent: notification preferences --}}
 @extends('layouts.app')
-@section('title', 'Notification preferences')
+@section('title', __('Notification preferences'))
 @section('main_class', 'wide')
 
 @section('content')

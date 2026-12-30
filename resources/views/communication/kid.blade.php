@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>{{ $child->CFName }} – AESSS Board</title>
+    <title>{{ $child->CFName }} – {{ __('AESSS Board') }}</title>
     <meta name="theme-color" content="#1E4799">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">

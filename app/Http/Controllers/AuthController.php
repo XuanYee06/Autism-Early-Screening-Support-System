@@ -67,7 +67,7 @@ class AuthController extends Controller
         if ($this->checkDuplicateEmail($details['email'])) {
             // US001 E1
             return back()
-                ->withErrors(['email' => 'An account with this email address already exists'])
+                ->withErrors(['email' => __('An account with this email address already exists')])
                 ->withInput($request->except('password', 'password_confirmation'));
         }
 
@@ -100,12 +100,12 @@ class AuthController extends Controller
             'password' => ['required', 'string', 'min:8', 'regex:/^(?=.*[A-Za-z])(?=.*\d).+$/', 'confirmed'],
             'phoneNo' => ['required', 'regex:/^(\+?6?01)[0-9]-?[0-9]{7,8}$/'],
         ], [
-            'required' => 'This field is required',
-            'email.email' => 'Please enter a valid email address',
-            'password.min' => self::PASSWORD_MESSAGE,          // US001 E2
-            'password.regex' => self::PASSWORD_MESSAGE,
-            'password.confirmed' => 'The two passwords do not match',
-            'phoneNo.regex' => 'Please enter a valid Malaysian mobile number, e.g. 012-3456789',
+            'required' => __('This field is required'),
+            'email.email' => __('Please enter a valid email address'),
+            'password.min' => __(self::PASSWORD_MESSAGE),          // US001 E2
+            'password.regex' => __(self::PASSWORD_MESSAGE),
+            'password.confirmed' => __('The two passwords do not match'),
+            'phoneNo.regex' => __('Please enter a valid Malaysian mobile number, e.g. 012-3456789'),
         ]);
 
         return $validator->errors();
@@ -130,15 +130,15 @@ class AuthController extends Controller
             'email' => ['required', 'email'],
             'password' => ['required'],
             'role' => ['nullable', 'in:' . strtoupper(User::ROLE_PARENT) . ',' . strtoupper(User::ROLE_NGO_STAFF)],
-        ], ['required' => 'This field is required', 'role.in' => 'Please select Parent or NGO Staff.']);
+        ], ['required' => __('This field is required'), 'role.in' => __('Please select Parent or NGO Staff.')]);
 
         $user = $this->userDA->findByEmail($request->input('email'));
         if ($user === null) {
-            return back()->withErrors(['email' => 'Invalid email'])->onlyInput('email');
+            return back()->withErrors(['email' => __('Invalid email')])->onlyInput('email');
         }
 
         if (! $user->authenticate($request->input('password'))) {
-            return back()->withErrors(['password' => 'Invalid password'])->onlyInput('email');
+            return back()->withErrors(['password' => __('Invalid password')])->onlyInput('email');
         }
 
         // "I am a" selector on the Login page (Figure 6.2.1.2). The portal is still
@@ -177,7 +177,7 @@ class AuthController extends Controller
 
         if (! config('services.google.client_id') || ! config('services.google.client_secret')) {
             return redirect()->route('login')->withErrors([
-                'email' => 'Google sign-in is not set up yet. Run configure.bat and enter your Google Client ID and Client secret.',
+                'email' => __('Google sign-in is not set up yet. Run configure.bat and enter your Google Client ID and Client secret.'),
             ]);
         }
 
@@ -191,13 +191,13 @@ class AuthController extends Controller
             $googleUser = Socialite::driver('google')->user();
         } catch (InvalidStateException $e) {
             return redirect()->route('login')->withErrors([
-                'email' => 'Google sign-in timed out or was started from a different address. Please click "Sign in with Google" again.',
+                'email' => __('Google sign-in timed out or was started from a different address. Please click "Sign in with Google" again.'),
             ]);
         } catch (\Throwable $e) {
             report($e);
             $reason = config('app.debug') ? ' (' . $e->getMessage() . ')' : '';
 
-            return redirect()->route('login')->withErrors(['email' => 'Google sign-in failed. Please try again.' . $reason]);
+            return redirect()->route('login')->withErrors(['email' => __('Google sign-in failed. Please try again.') . $reason]);
         }
 
         $user = $this->userDA->findByEmail($googleUser->getEmail());
@@ -233,7 +233,7 @@ class AuthController extends Controller
     /** US001 A2. The same message is shown whether or not the email exists. */
     public function sendResetLink(Request $request): RedirectResponse
     {
-        $request->validate(['email' => ['required', 'email']], ['required' => 'This field is required']);
+        $request->validate(['email' => ['required', 'email']], ['required' => __('This field is required')]);
 
         $email = strtolower($request->input('email'));
 
@@ -247,15 +247,15 @@ class AuthController extends Controller
 
             if ($devLink) {
                 return back()
-                    ->with('success', 'Local testing mode: email is not set up, so no email was sent. Use the link below to reset your password.')
+                    ->with('success', __('Local testing mode: email is not set up, so no email was sent. Use the link below to reset your password.'))
                     ->with('dev_link', $devLink);
             }
 
             if ($status === Password::RESET_THROTTLED) {
-                return back()->withErrors(['email' => 'Please wait 60 seconds before requesting another link.']);
+                return back()->withErrors(['email' => __('Please wait 60 seconds before requesting another link.')]);
             }
 
-            return back()->withErrors(['email' => 'No account found for this email (this hint is shown in local testing mode only).']);
+            return back()->withErrors(['email' => __('No account found for this email (this hint is shown in local testing mode only).')]);
         }
 
         // Real email. The same message is shown whether or not the email exists.
@@ -264,10 +264,10 @@ class AuthController extends Controller
         } catch (\Throwable $e) {
             report($e);
 
-            return back()->withErrors(['email' => 'The reset email could not be sent. ' . (config('app.debug') ? $e->getMessage() : 'Please try again later.')]);
+            return back()->withErrors(['email' => __('The reset email could not be sent. ') . (config('app.debug') ? $e->getMessage() : 'Please try again later.')]);
         }
 
-        return back()->with('success', 'If this email is registered, a reset link has been sent.');
+        return back()->with('success', __('If this email is registered, a reset link has been sent.'));
     }
 
     /** True when the mailer can really deliver email: not "log", and SMTP has a real account and password. */
@@ -297,10 +297,10 @@ class AuthController extends Controller
             'email' => ['required', 'email'],
             'password' => ['required', 'string', 'min:8', 'regex:/^(?=.*[A-Za-z])(?=.*\d).+$/', 'confirmed'],
         ], [
-            'required' => 'This field is required',
-            'password.min' => self::PASSWORD_MESSAGE,
-            'password.regex' => self::PASSWORD_MESSAGE,
-            'password.confirmed' => 'The two passwords do not match',
+            'required' => __('This field is required'),
+            'password.min' => __(self::PASSWORD_MESSAGE),
+            'password.regex' => __(self::PASSWORD_MESSAGE),
+            'password.confirmed' => __('The two passwords do not match'),
         ]);
 
         $status = Password::reset(
@@ -316,10 +316,10 @@ class AuthController extends Controller
         );
 
         if ($status === Password::PASSWORD_RESET) {
-            return redirect()->route('login')->with('success', 'Password updated. Please log in.');
+            return redirect()->route('login')->with('success', __('Password updated. Please log in.'));
         }
 
-        return back()->withErrors(['email' => 'This reset link is invalid or has expired.']);
+        return back()->withErrors(['email' => __('This reset link is invalid or has expired.')]);
     }
 
     // ------------------------------------------------------------- logout
@@ -328,7 +328,7 @@ class AuthController extends Controller
     {
         return redirect()->route('login')
             ->withoutCookie(self::TOKEN_COOKIE)
-            ->with('success', 'You have been logged out.');
+            ->with('success', __('You have been logged out.'));
     }
 
     // ---------------------------------------------------------------- JWT

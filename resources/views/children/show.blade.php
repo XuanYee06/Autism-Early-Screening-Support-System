@@ -3,25 +3,28 @@
 @section('title', $child->Cname)
 
 @section('content')
-<p><a href="{{ route('children.index') }}">&larr; My Children</a></p>
+<p><a href="{{ route('children.index') }}">&larr; {{ __('My Children') }}</a></p>
 <div class="card">
     <div class="row">
         <h1>{{ $child->Cname }}</h1>
-        <a class="btn sec" href="{{ route('children.edit', $child->childID) }}">Edit</a>
+        <a class="btn sec" href="{{ route('children.edit', $child->childID) }}">{{ __('Edit') }}</a>
     </div>
     <table style="margin-top:12px">
-        <tr><th style="width:35%">IC / MyKid number</th><td>{{ $child->childIC }}</td></tr>
-        <tr><th>Date of birth</th><td>{{ $child->DOB->format('d M Y') }} ({{ $child->getAgeInMonths() }} months)</td></tr>
-        <tr><th>M-CHAT-R screening</th><td>
-            <span class="badge {{ $child->isEligibleForScreening() ? 'risk-low' : 'risk-high' }}">{{ $child->isEligibleForScreening() ? 'Eligible' : 'Not eligible' }}</span>
+        <tr><th style="width:35%">{{ __('IC / MyKid number') }}</th><td>{{ $child->childIC }}</td></tr>
+        <tr><th>{{ __('Date of birth') }}</th><td>{{ $child->DOB->format('d M Y') }} ({{ __(':v1 months)', ['v1' => $child->getAgeInMonths()]) }}</td></tr>
+        <tr><th>{{ __('M-CHAT-R screening') }}</th><td>
+            <span class="badge {{ $child->isEligibleForScreening() ? 'risk-low' : 'risk-high' }}">{{ $child->isEligibleForScreening() ? __('Eligible') : __('Not eligible') }}</span>
             <span class="hint" style="margin-left:6px">{{ $child->screeningEligibilityText() }}</span>
         </td></tr>
-        <tr><th>Gender</th><td>{{ $child->gender }}</td></tr>
-        <tr><th>Home address</th><td>{{ $child->address }}</td></tr>
-        <tr><th>Your relationship</th><td>{{ $child->relationship }}</td></tr>
+        <tr><th>{{ __('Gender') }}</th><td>{{ __((string) $child->gender) }}</td></tr>
+        <tr><th>{{ __('Street') }}</th><td>{{ $child->street ?: '–' }}</td></tr>
+        <tr><th>{{ __('City') }}</th><td>{{ $child->city ?: '–' }}</td></tr>
+        <tr><th>{{ __('Postcode') }}</th><td>{{ $child->postcode ?: '–' }}</td></tr>
+        <tr><th>{{ __('State') }}</th><td>{{ $child->state ?: '–' }}</td></tr>
+        <tr><th>{{ __('Your relationship') }}</th><td>{{ __((string) $child->relationship) }}</td></tr>
     </table>
 </div>
 
-{{-- BPPOKU (Pindaan 2019) Bahagian A --}}
+{{-- Other personal details --}}
 @include('children.partials.bppoku-show')
 @endsection

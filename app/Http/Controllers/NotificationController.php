@@ -58,7 +58,7 @@ class NotificationController extends Controller
         if ($parent === null || ! $parent->hasRole(User::ROLE_PARENT)) {
             return back()
                 ->withInput()
-                ->withErrors(['parentID' => 'Please select a valid parent.']);
+                ->withErrors(['parentID' => __('Please select a valid parent.')]);
         }
 
         // Optional: the child the message is about (must be this parent's child).
@@ -66,7 +66,7 @@ class NotificationController extends Controller
         if (! empty($validated['childID'])) {
             $child = $parent->children()->where('childID', $validated['childID'])->first();
             if ($child === null) {
-                return back()->withInput()->withErrors(['childID' => 'Please select one of this parent\'s children.']);
+                return back()->withInput()->withErrors(['childID' => __('Please select one of this parent\'s children.')]);
             }
             $childID = (int) $child->childID;
         }
@@ -85,10 +85,10 @@ class NotificationController extends Controller
         if (! $saved) {
             return back()
                 ->withInput()
-                ->withErrors(['notification' => 'Failed to send notification.']);
+                ->withErrors(['notification' => __('Failed to send notification.')]);
         }
 
-        return back()->with('success', 'Notification sent successfully.');
+        return back()->with('success', __('Notification sent successfully.'));
     }
 
 
@@ -261,10 +261,10 @@ class NotificationController extends Controller
         abort_if($notification === null || $notification->getParentID() !== $this->parentID($request), 404);
 
         if (! $this->notificationDA->updateNotificationStatus($notificationID)) {
-            return back()->withErrors(['notification' => 'The notification could not be updated. Please try again.']);
+            return back()->withErrors(['notification' => __('The notification could not be updated. Please try again.')]);
         }
 
-        return redirect()->route('notifications.index')->with('success', 'Notification marked as read.');
+        return redirect()->route('notifications.index')->with('success', __('Notification marked as read.'));
     }
 
     /** Deletes one notification. A parent can only delete their own notifications. */
@@ -274,10 +274,10 @@ class NotificationController extends Controller
         abort_if($notification === null || $notification->getParentID() !== $this->parentID($request), 404);
 
         if (! $this->notificationDA->deleteNotification($notificationID)) {
-            return back()->withErrors(['notification' => 'The notification could not be deleted. Please try again.']);
+            return back()->withErrors(['notification' => __('The notification could not be deleted. Please try again.')]);
         }
 
-        return redirect()->route('notifications.index')->with('success', 'Notification deleted.');
+        return redirect()->route('notifications.index')->with('success', __('Notification deleted.'));
     }
 
     /** The recommended next step for the risk level (US008). */

@@ -11,7 +11,7 @@
         @if (!empty($placeholder))<option value="">{{ $placeholder }}</option>@endif
         @foreach ($options as $key => $text)
             @php($val = $isList ? $text : $key)
-            <option value="{{ $val }}" @selected($current === (string) $val)>{{ $text }}</option>
+            <option value="{{ $val }}" @selected($current === (string) $val)>{{ __($text) }}</option>
         @endforeach
     </select>
     @if ($errors->has($name))<div class="err">{{ $errors->first($name) }}</div>@elseif (!empty($hint))<div class="hint">{{ $hint }}</div>@endif

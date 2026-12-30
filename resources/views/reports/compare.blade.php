@@ -1,6 +1,6 @@
 {{-- Parent Portal: compare two screenings of the same child --}}
 @extends('layouts.app')
-@section('title', 'Compare results')
+@section('title', __('Compare results'))
 
 @section('content')
 @php($labels = ['LOW' => __('Low risk'), 'MEDIUM' => __('Medium risk'), 'HIGH' => __('High risk')])

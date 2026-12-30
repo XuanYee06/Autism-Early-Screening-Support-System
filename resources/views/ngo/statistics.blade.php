@@ -3,7 +3,7 @@
      Visual priority: (1) children who need action – largest; (2) latest risk of screened children;
      (3) supporting figures – small; then the report table with totals. --}}
 @extends('layouts.app')
-@section('title', 'Statistics & Reports')
+@section('title', __('Statistics & Reports'))
 
 @section('content')
 @php($tab = $tab ?? 'summary')
@@ -54,7 +54,7 @@
 
 @if ($tab === 'summary')
     @if ($report['totalResults'] === 0)
-        <div class="card"><p class="sub" style="margin:0">{{ \App\Http\Controllers\AnalyticsController::NO_RECORDS }}</p></div>
+        <div class="card"><p class="sub" style="margin:0">{{ __(\App\Http\Controllers\AnalyticsController::NO_RECORDS) }}</p></div>
     @endif
 
     {{-- ===================== PRIORITY 2: latest risk of screened children (large) ===================== --}}
@@ -127,7 +127,7 @@
     @php([$lowMax, $mediumMax] = \App\Models\ScreeningTest::cutOffs())
     <div class="grid-2" style="margin-top:14px">
         <div class="card" style="margin:0">
-            <h2 style="color:var(--brand)">Risk distribution</h2>
+            <h2 style="color:var(--brand)">{{ __('Risk distribution') }}</h2>
             <p class="muted small">{{ __('All :n screening results (including repeat screenings).', ['n' => $report['totalResults']]) }}</p>
             @foreach (['HIGH' => 'High risk', 'MEDIUM' => 'Medium risk', 'LOW' => 'Low risk'] as $level => $label)
                 @php($d = $report['distribution'][$level])
@@ -238,7 +238,7 @@
                                 <td class="num"><b>{{ $t->totalScore }}</b></td>
                                 <td><span class="badge risk-{{ strtolower($risk) }}">{{ $labels[$risk] }}</span></td>
                                 <td class="small">{{ $t->child?->currentAssignment?->therapist?->fullName ?? '–' }}</td>
-                                <td style="text-align:right"><a class="small" href="{{ route('ngo.children.test', [$t->childID, $t->testID]) }}">PDF</a></td>
+                                <td style="text-align:right"><a class="small" href="{{ route('ngo.children.test', [$t->childID, $t->testID]) }}">{{ __('PDF') }}</a></td>
                             </tr>
                         @endforeach
                         @php($f = $g['footer'])

@@ -47,7 +47,7 @@ class TherapistController extends Controller
         $details = $request->validate($this->rules(null), $this->messages());
         $therapist = $this->therapistDA->insertTherapist($details, $this->staffID($request));
 
-        return redirect()->route('ngo.therapists.show', $therapist->therapistID)->with('success', 'Therapist added.');
+        return redirect()->route('ngo.therapists.show', $therapist->therapistID)->with('success', __('Therapist added.'));
     }
 
     public function showEditForm(int $therapistID): View
@@ -65,7 +65,7 @@ class TherapistController extends Controller
 
         $this->therapistDA->updateTherapist($therapist, $request->validate($this->rules($therapist), $this->messages()));
 
-        return redirect()->route('ngo.therapists.show', $therapistID)->with('success', 'Changes saved.');
+        return redirect()->route('ngo.therapists.show', $therapistID)->with('success', __('Changes saved.'));
     }
 
     /** Deactivate / reactivate. An inactive therapist keeps their history but gets no new children. */
@@ -94,9 +94,9 @@ class TherapistController extends Controller
     private function messages(): array
     {
         return [
-            'required' => 'This field is required',
-            'phoneNo.regex' => 'Enter a valid Malaysian phone number, e.g. 012-3456789',
-            'email.unique' => 'Another therapist already uses this email',
+            'required' => __('This field is required'),
+            'phoneNo.regex' => __('Enter a valid Malaysian phone number, e.g. 012-3456789'),
+            'email.unique' => __('Another therapist already uses this email'),
         ];
     }
 

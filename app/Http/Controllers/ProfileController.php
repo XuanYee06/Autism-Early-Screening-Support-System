@@ -45,29 +45,21 @@ class ProfileController extends Controller
     {
         $user = $this->authUser($request);
 
-        // Accounts created with Google have no password. Their email is their Google login, so it stays fixed.
-        $emailLocked = empty($user->password);
-
-        $details = $request->only(['PFName', 'PLName', 'email', 'phoneNo', 'street', 'city', 'postcode']);
-        if ($emailLocked) {
-            $details['email'] = $user->email;
-        }
-        $details['email'] = strtolower(trim((string) ($details['email'] ?? '')));
+        // Parents cannot change their email address: it is never read from the request.
+        $details = $request->only(['PFName', 'PLName', 'phoneNo', 'street', 'city', 'postcode', 'state']);
 
         $validator = Validator::make($details, [
             'PFName' => ['required', 'string', 'max:50'],
             'PLName' => ['required', 'string', 'max:50'],
-            'email' => ['required', 'email:rfc', 'max:150', Rule::unique('users', 'email')->ignore($user->userID, 'userID')],
             'phoneNo' => ['required', 'regex:/^(\+?6?01)[0-9]-?[0-9]{7,8}$/'],
             'street' => ['required', 'string', 'max:150'],
             'city' => ['required', 'string', 'max:80'],
             'postcode' => ['required', 'regex:/^\d{5}$/'],
+            'state' => ['required', Rule::in(config('bppoku.states'))],
         ], [
-            'required' => 'This field is required',
-            'email.email' => 'Please enter a valid email address',
-            'email.unique' => 'An account with this email address already exists',
-            'phoneNo.regex' => 'Please enter a valid Malaysian mobile number, e.g. 012-3456789',
-            'postcode.regex' => 'Postcode must be 5 digits, e.g. 81400',
+            'required' => __('This field is required'),
+            'phoneNo.regex' => __('Please enter a valid Malaysian mobile number, e.g. 012-3456789'),
+            'postcode.regex' => __('Postcode must be 5 digits, e.g. 81400'),
         ]);
 
         if ($validator->fails()) {
@@ -76,20 +68,17 @@ class ProfileController extends Controller
 
         $user->PFName = trim($details['PFName']);
         $user->PLName = trim($details['PLName']);
-        $user->email = $details['email'];
         $user->phoneNo = trim($details['phoneNo']);
         $user->street = trim($details['street']);
         $user->city = trim($details['city']);
         $user->postcode = trim($details['postcode']);
+        $user->state = $details['state'];
 
         if (! $this->userDA->updateUser($user)) {
-            return back()->withErrors(['PFName' => 'The changes could not be saved. Please try again.'])->withInput();
+            return back()->withErrors(['PFName' => __('The changes could not be saved. Please try again.')])->withInput();
         }
 
-        // Every child's home address is a copy of the parent's, so keep them the same.
-        $this->childDA->syncAddressForParent((int) $user->userID, (string) $user->getFullAddress());
-
-        return redirect()->route('profile.show')->with('success', 'Profile updated.');
+        return redirect()->route('profile.show')->with('success', __('Profile updated.'));
     }
 
     // --------------------------------------------------------- NGO staff
