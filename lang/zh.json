@@ -1086,5 +1086,6 @@
     "Home phone": "住宅电话",
     "Office phone": "办公室电话",
     "Mobile phone": "手机号码",
-    "Leave the phone numbers and email empty if your child does not have them.": "如果孩子没有电话号码和邮箱，请留空。"
+    "Leave the phone numbers and email empty if your child does not have them.": "如果孩子没有电话号码和邮箱，请留空。",
+    "Leave the mobile phone and email empty if your child does not have them.": "如果孩子没有手机号码和邮箱，请留空。"
 }

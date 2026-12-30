@@ -262,30 +262,20 @@ class ChildProfileController extends Controller
     private function personalValidator(Request $request)
     {
         $input = $request->only(['street', 'city', 'postcode', ...Child::PERSONAL_FIELDS]);
-        $input['maritalStatus'] = $input['maritalStatus'] ?? 'Not married';
-        $input['numberOfChildren'] = $input['numberOfChildren'] ?? 0;
-
-        $landline = 'regex:/^0\d{1,2}-?\d{6,8}$/';
 
         return Validator::make($input, [
             'street' => ['required', 'string', 'max:150'],
             'city' => ['required', 'string', 'max:80'],
             'postcode' => ['required', 'digits:5'],
             'state' => ['required', Rule::in(config('bppoku.states'))],
-            'militaryIcNo' => ['nullable', 'alpha_num', 'max:12'],
-            'maritalStatus' => ['required', Rule::in(array_keys(config('bppoku.marital_status')))],
-            'numberOfChildren' => ['required', 'integer', 'min:0', 'max:30'],
-            'homePhone' => ['nullable', $landline],
-            'officePhone' => ['nullable', $landline],
             'mobilePhone' => ['nullable', 'regex:/^01\d-?\d{7,8}$/'],
             'email' => ['nullable', 'email', 'max:150'],
         ], [
             'required' => __('This field is required'),
             'in' => __('Please select an option from the list'),
             'postcode.digits' => __('Postcode must be 5 digits, e.g. 81400'),
-            'regex' => __('Enter a valid Malaysian phone number, e.g. 012-3456789 or 07-5531234'),
+            'regex' => __('Please enter a valid Malaysian mobile number, e.g. 012-3456789'),
             'email' => __('Enter a valid email address'),
-            'militaryIcNo.alpha_num' => __('Use letters and numbers only'),
         ]);
     }
 

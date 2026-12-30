@@ -40,13 +40,11 @@ class Child extends Model
 
     protected $casts = [
         'DOB' => 'date',
-        'numberOfChildren' => 'integer',
     ];
 
     /** Extra personal details. `state` is part of the child's home address. */
     public const PERSONAL_FIELDS = [
-        'militaryIcNo', 'maritalStatus', 'numberOfChildren',
-        'homePhone', 'officePhone', 'mobilePhone', 'email', 'state',
+        'mobilePhone', 'email', 'state',
     ];
 
     public function parent(): BelongsTo

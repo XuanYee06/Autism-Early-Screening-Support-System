@@ -33,7 +33,10 @@ class BppokuProfileTest extends TestCase
         $this->actingAsAccount($this->parentUser())->get('/children/create')
             ->assertOk()->assertSee('name="street"', false)->assertSee('name="state"', false)
             ->assertDontSee('name="educationLevel"', false)->assertDontSee('name="employmentSector"', false)
-            ->assertDontSee('nextOfKin', false)->assertDontSee('Parent Street');
+            ->assertDontSee('nextOfKin', false)
+            ->assertDontSee('name="militaryIcNo"', false)->assertDontSee('name="maritalStatus"', false)
+            ->assertDontSee('name="numberOfChildren"', false)->assertDontSee('name="homePhone"', false)
+            ->assertDontSee('name="officePhone"', false)->assertSee('name="mobilePhone"', false)->assertDontSee('Parent Street');
     }
 
     public function test_child_address_is_stored_separately_from_parent(): void

@@ -92,9 +92,6 @@ abstract class TestCase extends BaseTestCase
             'city' => 'Skudai',
             'postcode' => '81300',
             'state' => 'Johor',
-            'maritalStatus' => 'Not married',
-            'numberOfChildren' => 0,
-            'homePhone' => '07-5531234',
         ], $override);
     }
 }
